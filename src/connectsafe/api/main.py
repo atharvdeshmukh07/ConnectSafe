@@ -1,0 +1,42 @@
+"""FastAPI main application entrypoint."""
+
+from __future__ import annotations
+
+import time
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from connectsafe.api.routes_buffer import router as buffer_router
+from connectsafe.logging_setup import logger, setup_logging
+
+setup_logging()
+
+app = FastAPI(
+    title="ConnectSafe API",
+    description="Calibrated flight connection layover buffer prediction for separate tickets.",
+    version="1.0.0",
+)
+
+
+@app.middleware("http")
+async def add_latency_and_logging(request: Request, call_next):
+    start = time.time()
+    try:
+        response = await call_next(request)
+        latency_ms = int((time.time() - start) * 1000)
+        logger.info(
+            f"{request.method} {request.url.path} returned {response.status_code} in {latency_ms}ms"
+        )
+        response.headers["X-Process-Time-Ms"] = str(latency_ms)
+        return response
+    except Exception as exc:
+        latency_ms = int((time.time() - start) * 1000)
+        logger.error(f"{request.method} {request.url.path} failed with {exc} in {latency_ms}ms")
+        return JSONResponse(
+            status_code=500,
+            content={"error": {"code": "INTERNAL_SERVER_ERROR", "message": str(exc)}},
+        )
+
+
+app.include_router(buffer_router)
