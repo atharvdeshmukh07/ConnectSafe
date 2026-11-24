@@ -80,8 +80,10 @@ def execute_tool_call(
         return answer_policy_question(query=args.get("query", ""), retriever=r)
 
     elif name == "save_preference":
-        key = args.get("key")
+        key = str(args.get("key", ""))
         val = args.get("value")
+        if not key:
+            raise ValueError("Preference key is required")
         ok = save_user_preference(user_id, key=key, value=val)
         return {"ok": ok, "saved_key": key, "value": val}
 

@@ -9,8 +9,8 @@ from typing import Any
 from connectsafe.config import settings
 from connectsafe.data.db import check_db_health, get_db_connection
 from connectsafe.logging_setup import logger
-from connectsafe.rag.chunk import chunk_policy_file, validate_front_matter
-from connectsafe.rag.embed import EmbeddingModel
+from connectsafe.rag.chunk import chunk_markdown_by_heading, parse_and_validate_front_matter
+from connectsafe.rag.embed import embed_texts
 
 
 # Ingests, validates, chunks, embeds, and stores policy documents (V-G4, V-RG1..V-RG4).
@@ -27,17 +27,16 @@ def ingest_policy_documents(
     for f in md_files:
         content = f.read_text(encoding="utf-8")
         # 1. Front-matter validation (V-G4)
-        validate_front_matter(content)
+        parse_and_validate_front_matter(content, str(f))
 
         # 2. Chunking by heading (V-RG1, V-RG2)
-        chunks = chunk_policy_file(f)
+        chunks = chunk_markdown_by_heading(content, str(f))
         all_chunks.extend(chunks)
         logger.info(f"Chunked {f.name} into {len(chunks)} heading-based chunks")
 
     # 3. Embedding chunks with sentence-transformers (V-RG3)
-    embedder = EmbeddingModel()
     texts = [c.text for c in all_chunks]
-    embeddings = embedder.embed(texts)
+    embeddings = embed_texts(texts)
 
     serialized_chunks: list[dict[str, Any]] = []
     for c, emb in zip(all_chunks, embeddings, strict=True):

@@ -20,8 +20,11 @@ def embed_texts(texts: list[str], model_name: str = "all-MiniLM-L6-v2") -> np.nd
 
     try:
         if _EMBED_MODEL is None:
+            import os
+
             from sentence_transformers import SentenceTransformer
 
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
             logger.info(f"Loading SentenceTransformer model {model_name}...")
             _EMBED_MODEL = SentenceTransformer(model_name)
 
