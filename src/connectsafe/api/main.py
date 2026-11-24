@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from connectsafe.api.routes_buffer import router as buffer_router
+from connectsafe.api.routes_rank import router as rank_router
 from connectsafe.logging_setup import logger, setup_logging
 
 setup_logging()
@@ -40,3 +41,4 @@ async def add_latency_and_logging(request: Request, call_next):
 
 
 app.include_router(buffer_router)
+app.include_router(rank_router)
