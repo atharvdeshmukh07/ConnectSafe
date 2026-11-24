@@ -13,3 +13,9 @@ Steps: implement ✔ | tests ✔ (1 passed) | practice check ✔ (python import 
 Validations: V-G3 ✔
 Decisions: docs/decisions/002-dependencies.md
 Notes: Defined core dependencies in requirements.in and generated requirements.lock. Verified all top-level modules (lightgbm, fastapi, psycopg, sentence_transformers, google.genai, pydantic) import cleanly via automated pytest smoke test.
+
+## Slice S0.3 — Docker and Compose skeleton
+Steps: implement ✔ | tests ✔ | practice check ✔ (Dockerfile non-root user validation) | commit ✔
+Validations: V-D2 ✔
+Decisions: None
+Notes: Created docker-compose.yml with pgvector PostgreSQL 16 service, healthchecks, and volumes. Created multi-stage Dockerfile adhering to non-root execution policy (USER appuser UID 10001). Added sql/001_extensions.sql.
