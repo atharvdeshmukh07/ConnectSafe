@@ -1,0 +1,16 @@
+{
+  "template": true,
+  "notes": "User-supplied policy questions for E3 evaluation (§12.3). Set template: false once human labels are populated.",
+  "questions": [
+    {
+      "question": "What happens to my checked baggage if I miss my self-transfer connection?",
+      "expected_doc_id": "dot-delayed-bags",
+      "answerable": true
+    },
+    {
+      "question": "Can I claim EU261 compensation for a delayed US domestic flight on separate tickets?",
+      "expected_doc_id": null,
+      "answerable": false
+    }
+  ]
+}

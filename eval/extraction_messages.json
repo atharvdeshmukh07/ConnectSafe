@@ -1,0 +1,31 @@
+{
+  "template": true,
+  "notes": "User-supplied itinerary extraction test cases for E5 evaluation (§12.5). Set template: false once human labels are populated.",
+  "cases": [
+    {
+      "message": "I land at ORD at 14:00 on Wednesday on flight UA100 and need onward flights to LGA at 18:00 on DL200.",
+      "expected": {
+        "airport": "ORD",
+        "arrival_time_local": "14:00",
+        "weekday": 2,
+        "inbound_carrier": "UA",
+        "outbound_departure_local": "18:00",
+        "outbound_carrier": "DL",
+        "has_checked_bag": null,
+        "missing_fields": []
+      }
+    },
+    {
+      "message": "Find me flights out of Denver tomorrow afternoon.",
+      "expected": {
+        "airport": "DEN",
+        "arrival_time_local": null,
+        "weekday": null,
+        "missing_fields": [
+          "arrival_time_local",
+          "weekday"
+        ]
+      }
+    }
+  ]
+}

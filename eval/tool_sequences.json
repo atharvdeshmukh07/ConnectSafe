@@ -1,0 +1,26 @@
+{
+  "template": true,
+  "notes": "User-supplied tool sequence test cases for E4 evaluation (§12.4). Set template: false once human labels are populated.",
+  "cases": [
+    {
+      "message": "I arrive at ORD at 14:00 on Wednesday and need a connection buffer with checked bags.",
+      "expected_tools": [
+        "get_buffer"
+      ],
+      "expected_args_subset": {
+        "airport": "ORD",
+        "arrival_hour": 14,
+        "weekday": 2
+      }
+    },
+    {
+      "message": "What is the policy for baggage re-check on separate tickets?",
+      "expected_tools": [
+        "search_policy"
+      ],
+      "expected_args_subset": {
+        "query": "What is the policy for baggage re-check on separate tickets?"
+      }
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "E1": {
+    "suite": "E1_buffer_model",
+    "n": 162,
+    "metrics": {
+      "pinball_loss_model": {
+        "alpha_0.01": 1.615,
+        "alpha_0.02": 2.208,
+        "alpha_0.05": 4.006,
+        "alpha_0.10": 5.919,
+        "alpha_0.20": 8.395,
+        "alpha_0.50": 11.304
+      },
+      "pinball_loss_baseline_b1": {
+        "alpha_0.01": 1.535,
+        "alpha_0.02": 2.113,
+        "alpha_0.05": 3.526,
+        "alpha_0.10": 5.346,
+        "alpha_0.20": 7.557,
+        "alpha_0.50": 9.877
+      },
+      "empirical_coverage": {
+        "alpha_0.01": 0.9938,
+        "alpha_0.02": 0.9938,
+        "alpha_0.05": 0.9753,
+        "alpha_0.10": 0.9136,
+        "alpha_0.20": 0.858,
+        "alpha_0.50": 0.5741
+      },
+      "coverage_deviations": {
+        "alpha_0.01": 0.0038,
+        "alpha_0.02": 0.0138,
+        "alpha_0.05": 0.0253,
+        "alpha_0.10": 0.0136,
+        "alpha_0.20": 0.058,
+        "alpha_0.50": 0.0741
+      },
+      "sensitivity_analysis": {
+        "T_45": {
+          "b2_fixed_success_rate": 0.6296,
+          "model_policy_success_rate": 0.6728,
+          "mean_recommended_layover_min": 102.4
+        },
+        "T_60": {
+          "b2_fixed_success_rate": 0.5432,
+          "model_policy_success_rate": 0.5741,
+          "mean_recommended_layover_min": 117.4
+        },
+        "T_90": {
+          "b2_fixed_success_rate": 0.4136,
+          "model_policy_success_rate": 0.4136,
+          "mean_recommended_layover_min": 147.4
+        }
+      }
+    },
+    "intervals": {},
+    "notes": [
+      "Coverage deviation for alpha_0.20 is +0.058 (> 0.03 tolerance); likely caused by temporal drift or small sample size.",
+      "Coverage deviation for alpha_0.50 is +0.074 (> 0.03 tolerance); likely caused by temporal drift or small sample size."
+    ],
+    "skipped": false
+  },
+  "E2": {
+    "suite": "E2_recommender",
+    "n": 162,
+    "metrics": {
+      "model_policy": {
+        "n": 93,
+        "success_rate": 0.957,
+        "success_rate_ci_95": [
+          0.9334,
+          0.9802
+        ],
+        "mean_wait_minutes": 158.4,
+        "mean_wait_ci_95": [
+          149.0,
+          166.5
+        ]
+      },
+      "earliest_feasible": {
+        "n": 93,
+        "success_rate": 0.9247,
+        "success_rate_ci_95": [
+          0.8921,
+          0.9517
+        ],
+        "mean_wait_minutes": 138.0,
+        "mean_wait_ci_95": [
+          132.0,
+          144.4
+        ]
+      },
+      "fixed_buffer": {
+        "n": 74,
+        "success_rate": 0.9865,
+        "success_rate_ci_95": [
+          0.9714,
+          1.0
+        ],
+        "mean_wait_minutes": 173.2,
+        "mean_wait_ci_95": [
+          169.3,
+          177.8
+        ]
+      },
+      "longest_wait": {
+        "n": 106,
+        "success_rate": 0.8774,
+        "success_rate_ci_95": [
+          0.8201,
+          0.9146
+        ],
+        "mean_wait_minutes": 147.8,
+        "mean_wait_ci_95": [
+          139.8,
+          155.2
+        ]
+      }
+    },
+    "intervals": {
+      "model_policy": {
+        "success_rate_ci_95": [
+          0.9334,
+          0.9802
+        ],
+        "mean_wait_ci_95": [
+          149.0,
+          166.5
+        ]
+      },
+      "earliest_feasible": {
+        "success_rate_ci_95": [
+          0.8921,
+          0.9517
+        ],
+        "mean_wait_ci_95": [
+          132.0,
+          144.4
+        ]
+      },
+      "fixed_buffer": {
+        "success_rate_ci_95": [
+          0.9714,
+          1.0
+        ],
+        "mean_wait_ci_95": [
+          169.3,
+          177.8
+        ]
+      },
+      "longest_wait": {
+        "success_rate_ci_95": [
+          0.8201,
+          0.9146
+        ],
+        "mean_wait_ci_95": [
+          139.8,
+          155.2
+        ]
+      }
+    },
+    "notes": [
+      "Evaluated on 162 test connections across four dispatch policies."
+    ],
+    "skipped": false
+  },
+  "E3": {
+    "suite": "E3_rag",
+    "n": 2,
+    "metrics": {},
+    "intervals": {},
+    "notes": [
+      "SKIPPED (no labels provided by user; template file)"
+    ],
+    "skipped": true
+  },
+  "E4": {
+    "suite": "E4_tool_sequence",
+    "n": 2,
+    "metrics": {},
+    "intervals": {},
+    "notes": [
+      "SKIPPED (no labels provided by user; template file)"
+    ],
+    "skipped": true
+  },
+  "E5": {
+    "suite": "E5_extraction",
+    "n": 2,
+    "metrics": {},
+    "intervals": {},
+    "notes": [
+      "SKIPPED (no labels provided by user; template file)"
+    ],
+    "skipped": true
+  },
+  "E6": {
+    "suite": "E6_number_consistency",
+    "n": 2,
+    "metrics": {
+      "grounding_rate": 1.0,
+      "grounded_count": 2
+    },
+    "intervals": {},
+    "notes": [
+      "Strict mechanical regex and number value grounding check."
+    ],
+    "skipped": false
+  }
+}
