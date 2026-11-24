@@ -1,4 +1,4 @@
-.PHONY: check test lint format up down migrate inspect load connections train rag-ingest eval export-serving usage-report clean
+.PHONY: check test lint format up down migrate inspect load connections train rag-ingest eval export-serving usage-report frontend-dev frontend-build clean
 
 VENV ?= .venv
 PYTHON ?= $(VENV)/bin/python
@@ -12,7 +12,13 @@ test:
 lint:
 	$(PYTHON) -m ruff check src tests
 	$(PYTHON) -m ruff format --check src tests
-	@which npx > /dev/null 2>&1 && npx eslint static/ || true
+	@cd frontend && npm run lint
+
+frontend-dev:
+	cd frontend && npm run dev
+
+frontend-build:
+	cd frontend && npm run build
 
 format:
 	$(PYTHON) -m ruff format src tests
