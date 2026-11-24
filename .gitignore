@@ -1,0 +1,41 @@
+# Environment & Secrets
+.env
+*.env
+
+# Data
+data/raw/
+data/interim/
+*.parquet
+*.csv.zip
+
+# Models and Large Artifacts (> 5MB)
+models/*.bin
+models/*.lgb
+models/*.tar.gz
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+env/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Testing & Linting
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Logs & Databases
+*.log
+pgdata/
+*.sqlite3
+
+# OS Specific
+.DS_Store
+Thumbs.db

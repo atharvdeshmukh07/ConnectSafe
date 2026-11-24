@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+.env
+data/raw
+data/interim
+models/*.bin
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+*.log
+docs
