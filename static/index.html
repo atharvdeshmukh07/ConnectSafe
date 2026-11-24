@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ConnectSafe — Flight Connection Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="chat-container">
+    <header class="chat-header">
+      <div class="logo">
+        <span class="shield">🛡️</span>
+        <h1>ConnectSafe</h1>
+      </div>
+      <p class="subtitle">Calibrated Assistant for Separate Flight Tickets</p>
+      <div class="disclaimer-badge">BTS Calibrated Estimates &bull; Not Guarantees</div>
+    </header>
+
+    <main class="chat-main" id="chat-messages">
+      <div class="message assistant">
+        <div class="bubble">
+          Hello! I'm your <strong>ConnectSafe</strong> assistant. How can I help evaluate your self-transfer connection today?
+        </div>
+      </div>
+    </main>
+
+    <footer class="chat-footer">
+      <form id="chat-form" class="input-form">
+        <input 
+          type="text" 
+          id="user-input" 
+          placeholder="e.g., I arrive at ORD at 14:00 on Wednesday, how much layover do I need?" 
+          autocomplete="off"
+          required
+        >
+        <button type="submit" id="send-btn">Send</button>
+      </form>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

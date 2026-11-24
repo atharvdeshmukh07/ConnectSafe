@@ -34,6 +34,7 @@ def assert_no_target_leakage(feature_cols: list[str]) -> None:
 def build_booking_features(
     df: pd.DataFrame,
     top_carriers: list[str] | None = None,
+    expected_columns: list[str] | None = None,
 ) -> tuple[pd.DataFrame, list[str]]:
     res = pd.DataFrame(index=df.index)
 
@@ -65,7 +66,12 @@ def build_booking_features(
     cat_cols = ["airport", "carrier_in", "carrier_out"]
     encoded = pd.get_dummies(res, columns=cat_cols, drop_first=True, dtype=float)
 
-    feature_cols = list(encoded.columns)
+    if expected_columns is not None:
+        encoded = encoded.reindex(columns=expected_columns, fill_value=0.0)
+        feature_cols = expected_columns
+    else:
+        feature_cols = list(encoded.columns)
+
     assert_no_target_leakage(feature_cols)
 
     return encoded, feature_cols

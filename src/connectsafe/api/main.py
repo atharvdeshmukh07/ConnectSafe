@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from connectsafe.api.routes_buffer import router as buffer_router
 from connectsafe.api.routes_chat import router as chat_router
@@ -46,3 +48,12 @@ app.include_router(buffer_router)
 app.include_router(rank_router)
 app.include_router(policy_router)
 app.include_router(chat_router)
+
+static_dir = Path("static")
+if static_dir.exists():
+    app.mount("/ui", StaticFiles(directory="static", html=True), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse(url="/ui")

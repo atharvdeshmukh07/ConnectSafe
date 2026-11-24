@@ -1,0 +1,13 @@
+{
+  "name": "connectsafe-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frontend static chat UI for ConnectSafe",
+  "scripts": {
+    "lint": "eslint static/"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0"
+  }
+}

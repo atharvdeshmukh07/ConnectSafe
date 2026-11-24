@@ -12,6 +12,7 @@ test:
 lint:
 	$(PYTHON) -m ruff check src tests
 	$(PYTHON) -m ruff format --check src tests
+	@which npx > /dev/null 2>&1 && npx eslint static/ || true
 
 format:
 	$(PYTHON) -m ruff format src tests

@@ -18,6 +18,10 @@ data/interim/
 models/*
 !models/.gitkeep
 
+# Node & Frontend
+node_modules/
+package-lock.json
+
 # Python
 __pycache__/
 *.py[cod]
