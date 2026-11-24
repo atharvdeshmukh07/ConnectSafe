@@ -1,10 +1,14 @@
-.PHONY: check test lint format up down migrate inspect load connections train rag-ingest eval export-serving usage-report frontend-dev frontend-build clean
+.PHONY: check test lint format serve up down migrate inspect load connections train rag-ingest eval export-serving usage-report frontend-dev frontend-build clean
 
 VENV ?= .venv
 PYTHON ?= $(VENV)/bin/python
 PIP ?= $(VENV)/bin/pip
+UVICORN ?= $(VENV)/bin/uvicorn
 
 check: lint test
+
+serve:
+	PYTHONPATH=src $(PYTHON) -m uvicorn connectsafe.api.main:app --host 0.0.0.0 --port 8000
 
 test:
 	$(PYTHON) -m pytest -q
