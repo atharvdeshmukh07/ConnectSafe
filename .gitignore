@@ -14,10 +14,9 @@ data/interim/
 *.parquet
 *.csv.zip
 
-# Models and Large Artifacts (> 5MB)
-models/*.bin
-models/*.lgb
-models/*.tar.gz
+# Models and Large Artifacts
+models/*
+!models/.gitkeep
 
 # Python
 __pycache__/

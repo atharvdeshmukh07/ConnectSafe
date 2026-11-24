@@ -34,3 +34,10 @@ jobs:
       - name: Run Unit Tests
         run: |
           pytest -q
+
+      - name: Run Evaluation Pipeline on Synthetic Fixtures
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m connectsafe.evals.run_all --output-json docs/results.json
+          test -f docs/results.json
