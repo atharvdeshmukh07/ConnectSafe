@@ -25,3 +25,9 @@ Steps: implement ✔ | tests ✔ | practice check ✔ (workflow schema review) |
 Validations: V-CI2 ✔
 Decisions: None
 Notes: Added GitHub Actions CI workflow (.github/workflows/ci.yml) running on Python 3.11 with pip caching, ruff check/format, and pytest.
+
+## Slice S0.5 — Synthetic flight fixture generator
+Steps: implement ✔ | tests ✔ (3 passed) | practice check ✔ (1000 flights generated & determinism verified) | commit ✔
+Validations: V-T1 ✔ (generator is deterministic with identical seed)
+Decisions: None
+Notes: Built deterministic synthetic flight fixture generator in tests/fixtures/make_synthetic.py and tests/test_fixtures.py. Verified schema conformance, midnight rollover flag consistency, value bounds, and seed determinism.
