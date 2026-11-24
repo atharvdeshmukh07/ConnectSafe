@@ -3,41 +3,260 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ConnectSafe — Flight Connection Assistant</title>
+  <title>ConnectSafe — Intelligent Flight Connection & Transfer Assistant</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="chat-container">
-    <header class="chat-header">
-      <div class="logo">
-        <span class="shield">🛡️</span>
-        <h1>ConnectSafe</h1>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <span class="nav-logo">✈️🛡️</span>
+      <div>
+        <h1 class="nav-title">ConnectSafe</h1>
+        <span class="nav-badge">Calibrated Assistant for Separate Tickets</span>
       </div>
-      <p class="subtitle">Calibrated Assistant for Separate Flight Tickets</p>
-      <div class="disclaimer-badge">BTS Calibrated Estimates &bull; Not Guarantees</div>
-    </header>
+    </div>
+    <div class="nav-meta">
+      <span class="status-indicator online"></span>
+      <span class="status-text" id="system-status">BTS Model: Calibrated (v1.0)</span>
+      <span class="disclaimer-chip">Domestic US &bull; Estimates, Not Guarantees</span>
+    </div>
+  </header>
 
-    <main class="chat-main" id="chat-messages">
-      <div class="message assistant">
-        <div class="bubble">
-          Hello! I'm your <strong>ConnectSafe</strong> assistant. How can I help evaluate your self-transfer connection today?
+  <!-- Main Grid Layout -->
+  <div class="app-layout">
+    <!-- Left Column: Conversational AI Agent -->
+    <section class="chat-section">
+      <div class="section-header">
+        <h2>Travel Connection Agent</h2>
+        <span class="agent-mode">Tool-Calling &bull; Zero Hallucinated Numbers</span>
+      </div>
+
+      <div class="quick-prompts">
+        <button class="chip" data-prompt="I land at ORD at 14:00 on Wednesday, how much layover do I need with checked bags?">
+          🕒 ORD 14:00 Buffer
+        </button>
+        <button class="chip" data-prompt="Recommend onward flights from ORD departing after 16:30 on Wednesday with high reliability.">
+          🛫 Recommend Flights
+        </button>
+        <button class="chip" data-prompt="What happens to my checked baggage on separate ticket flights if the first is late?">
+          🧳 Baggage Rules
+        </button>
+        <button class="chip" data-prompt="I never fly Spirit Airlines. Remember my preference.">
+          ⭐ Save Preference
+        </button>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <div class="message assistant">
+          <div class="msg-avatar">🤖</div>
+          <div class="msg-content">
+            <div class="bubble">
+              Welcome to <strong>ConnectSafe</strong>! I help travelers on separate flight tickets avoid missed connections. 
+              Ask me for calibrated layover times, flight recommendations with reasons, or official DOT baggage policies.
+            </div>
+            <span class="msg-time">Just now</span>
+          </div>
         </div>
       </div>
-    </main>
 
-    <footer class="chat-footer">
-      <form id="chat-form" class="input-form">
+      <form id="chat-form" class="chat-input-bar">
         <input 
           type="text" 
           id="user-input" 
-          placeholder="e.g., I arrive at ORD at 14:00 on Wednesday, how much layover do I need?" 
+          placeholder="Ask a question or enter your itinerary (e.g. ORD arrival 14:00)..." 
           autocomplete="off"
           required
         >
-        <button type="submit" id="send-btn">Send</button>
+        <button type="submit" id="send-btn" class="btn-primary">
+          <span>Send</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </button>
       </form>
-    </footer>
+    </section>
+
+    <!-- Right Column: Interactive Visual Tools Dashboard -->
+    <aside class="dashboard-section">
+      <!-- Tabs Header -->
+      <div class="tabs-nav">
+        <button class="tab-btn active" data-tab="tab-buffer">📊 Layover Buffer</button>
+        <button class="tab-btn" data-tab="tab-rank">✈️ Flight Ranker</button>
+        <button class="tab-btn" data-tab="tab-policy">📜 Policy Search</button>
+      </div>
+
+      <!-- Tab 1: Interactive Calibrated Buffer Calculator -->
+      <div class="tab-pane active" id="tab-buffer">
+        <div class="card">
+          <div class="card-header">
+            <h3>Calibrated Buffer Calculator</h3>
+            <span class="card-badge">Quantile Inversion</span>
+          </div>
+          <p class="card-desc">Calculates the smallest layover $L^*$ meeting your target confidence using finite-sample conformal calibration.</p>
+
+          <div class="control-group">
+            <label for="buf-airport">Hub Airport</label>
+            <select id="buf-airport" class="form-select">
+              <option value="ORD" selected>Chicago O'Hare (ORD)</option>
+              <option value="ATL">Atlanta Hartsfield-Jackson (ATL)</option>
+              <option value="DEN">Denver International (DEN)</option>
+              <option value="BOS">Boston Logan (BOS)</option>
+            </select>
+          </div>
+
+          <div class="control-row">
+            <div class="control-group flex-1">
+              <label for="buf-hour">Arrival Hour: <strong id="buf-hour-val">14:00</strong></label>
+              <input type="range" id="buf-hour" min="0" max="23" value="14" class="form-range">
+            </div>
+            <div class="control-group flex-1">
+              <label for="buf-weekday">Day of Week</label>
+              <select id="buf-weekday" class="form-select">
+                <option value="0">Monday</option>
+                <option value="1">Tuesday</option>
+                <option value="2" selected>Wednesday</option>
+                <option value="3">Thursday</option>
+                <option value="4">Friday</option>
+                <option value="5">Saturday</option>
+                <option value="6">Sunday</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-group flex-1">
+              <label for="buf-target">Target Confidence: <strong id="buf-target-val">95%</strong></label>
+              <input type="range" id="buf-target" min="80" max="99" value="95" class="form-range">
+            </div>
+            <div class="control-group flex-1">
+              <label for="buf-transfer">Transfer allowance (T)</label>
+              <select id="buf-transfer" class="form-select">
+                <option value="60" selected>60 min (Checked Bags)</option>
+                <option value="40">40 min (Carry-on Only)</option>
+                <option value="90">90 min (Terminal Change)</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="calc-buffer-btn" class="btn-action">Calculate Buffer</button>
+
+          <!-- Visual Result Meter -->
+          <div class="result-display" id="buffer-result-box">
+            <div class="metric-row">
+              <div class="metric-card">
+                <span class="metric-label">Required Layover</span>
+                <span class="metric-value highlight" id="res-layover">75 min</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Achieved Reliability</span>
+                <span class="metric-value green" id="res-prob">95.2%</span>
+              </div>
+            </div>
+            <!-- Probability Visualizer Bar -->
+            <div class="prob-bar-container">
+              <div class="prob-bar-label">
+                <span>Success Probability Curve</span>
+                <span id="prob-bar-text">95.2% guaranteed</span>
+              </div>
+              <div class="prob-progress-track">
+                <div class="prob-progress-fill" id="prob-fill" style="width: 95.2%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Flight Ranking & Recommendations -->
+      <div class="tab-pane" id="tab-rank">
+        <div class="card">
+          <div class="card-header">
+            <h3>Onward Flight Ranker</h3>
+            <span class="card-badge">Reasoned Matching</span>
+          </div>
+          <p class="card-desc">Ranks candidate onward flights by calibrated reliability, terminal wait time, and user preferences.</p>
+
+          <div class="control-row">
+            <div class="control-group flex-1">
+              <label for="rank-airport">Connection Hub</label>
+              <select id="rank-airport" class="form-select">
+                <option value="ORD" selected>Chicago O'Hare (ORD)</option>
+                <option value="ATL">Atlanta (ATL)</option>
+                <option value="DEN">Denver (DEN)</option>
+              </select>
+            </div>
+            <div class="control-group flex-1">
+              <label for="rank-arr-time">Arrival Time</label>
+              <input type="time" id="rank-arr-time" value="14:00" class="form-input">
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rank-has-bag" checked>
+              <span>Checked baggage (requires re-check and 60m transfer allowance)</span>
+            </label>
+          </div>
+
+          <button id="run-rank-btn" class="btn-action">Rank Onward Flights</button>
+
+          <!-- Flight Cards Results -->
+          <div class="flight-cards-container" id="flight-cards-container">
+            <div class="flight-card recommended">
+              <div class="flight-badge">⭐ Recommended (Earliest P ≥ 95%)</div>
+              <div class="flight-card-body">
+                <div class="flight-airline">
+                  <span class="airline-logo">UA</span>
+                  <div>
+                    <strong>United Airlines #200</strong>
+                    <span class="flight-route">ORD &rarr; LGA</span>
+                  </div>
+                </div>
+                <div class="flight-times">
+                  <div><strong>18:30</strong><span>Departure</span></div>
+                  <div><strong class="green">96.2%</strong><span>Reliability</span></div>
+                  <div><strong>85m</strong><span>Wait Time</span></div>
+                </div>
+              </div>
+              <div class="flight-card-footer">
+                <span class="reason-tag">✓ Meets 95% target</span>
+                <span class="reason-tag">✓ 60m bag buffer safe</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Verified Policy Search -->
+      <div class="tab-pane" id="tab-policy">
+        <div class="card">
+          <div class="card-header">
+            <h3>Regulatory Policy Search</h3>
+            <span class="card-badge">Hybrid Dense + Lexical RRF</span>
+          </div>
+          <p class="card-desc">Searches curated DOT passenger rights and baggage cutoffs with verbatim citation verification.</p>
+
+          <div class="control-group">
+            <div class="search-input-wrapper">
+              <input type="text" id="policy-query-input" placeholder="e.g. Baggage check-in cutoff deadlines" class="form-input">
+              <button id="run-policy-btn" class="btn-primary">Search</button>
+            </div>
+          </div>
+
+          <div id="policy-results-container" class="policy-results-container">
+            <div class="citation-card">
+              <div class="citation-header">
+                <span class="doc-tag">DOT: dot-delayed-bags</span>
+                <span class="verified-badge">✓ Verbatim Verified</span>
+              </div>
+              <h4>Baggage Retrieval at Transfer Airport</h4>
+              <p class="citation-text">"When flights are booked on separate tickets, checked baggage is not automatically transferred between operating carriers. Passengers must collect checked bags and re-check them."</p>
+              <a href="https://www.transportation.gov/airconsumer/baggage" target="_blank" rel="noreferrer" class="source-link">Source: transportation.gov &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
   </div>
+
   <script src="app.js"></script>
 </body>
 </html>
