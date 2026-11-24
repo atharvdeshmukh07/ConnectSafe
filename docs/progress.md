@@ -19,3 +19,9 @@ Steps: implement ✔ | tests ✔ | practice check ✔ (Dockerfile non-root user 
 Validations: V-D2 ✔
 Decisions: None
 Notes: Created docker-compose.yml with pgvector PostgreSQL 16 service, healthchecks, and volumes. Created multi-stage Dockerfile adhering to non-root execution policy (USER appuser UID 10001). Added sql/001_extensions.sql.
+
+## Slice S0.4 — CI skeleton
+Steps: implement ✔ | tests ✔ | practice check ✔ (workflow schema review) | commit ✔
+Validations: V-CI2 ✔
+Decisions: None
+Notes: Added GitHub Actions CI workflow (.github/workflows/ci.yml) running on Python 3.11 with pip caching, ruff check/format, and pytest.
