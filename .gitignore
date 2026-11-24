@@ -1,6 +1,12 @@
 # Environment & Secrets
 .env
 *.env
+.env.*
+!.env.example
+
+# Markdown files
+*.md
+**/*.md
 
 # Data
 data/raw/
