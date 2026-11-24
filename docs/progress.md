@@ -7,3 +7,9 @@ Steps: implement ✔ | tests ✔ | practice check ✔ (git identity & check-igno
 Validations: V-G1 ✔, V-G2 ✔
 Decisions: None
 Notes: Initialized git repository on branch main, established .gitignore, .dockerignore, .env.example, pyproject.toml, Makefile, and package skeleton.
+
+## Slice S0.2 — Dependencies and import smoke test
+Steps: implement ✔ | tests ✔ (1 passed) | practice check ✔ (python import assertion & lockfile generation) | commit ✔
+Validations: V-G3 ✔
+Decisions: docs/decisions/002-dependencies.md
+Notes: Defined core dependencies in requirements.in and generated requirements.lock. Verified all top-level modules (lightgbm, fastapi, psycopg, sentence_transformers, google.genai, pydantic) import cleanly via automated pytest smoke test.
