@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-connectsafe}
       POSTGRES_DB: ${POSTGRES_DB:-connectsafe}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./sql/001_extensions.sql:/docker-entrypoint-initdb.d/001_extensions.sql:ro

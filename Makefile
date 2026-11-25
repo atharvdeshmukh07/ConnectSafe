@@ -11,7 +11,7 @@ serve:
 	PYTHONPATH=src $(PYTHON) -m uvicorn connectsafe.api.main:app --host 0.0.0.0 --port 8000
 
 test:
-	$(PYTHON) -m pytest -q
+	OMP_NUM_THREADS=1 $(PYTHON) -m pytest -q
 
 lint:
 	$(PYTHON) -m ruff check src tests

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import pandas as pd
 
-from connectsafe.data.timeutil import compute_layover_minutes
 from connectsafe.errors import LeakageError
 from connectsafe.logging_setup import logger
 
@@ -15,82 +16,81 @@ def build_connections_from_flights(
     flights_df: pd.DataFrame,
     min_layover: int = 30,
     max_layover: int = 240,
+    max_connections: int | None = 100000,
 ) -> pd.DataFrame:
     df = flights_df.copy()
-    df["flight_date"] = pd.to_datetime(df["flight_date"])
+    if "flight_id" not in df.columns:
+        df["flight_id"] = range(1, len(df) + 1)
+    df["flight_date_str"] = pd.to_datetime(df["flight_date"]).dt.strftime("%Y-%m-%d")
 
-    # Separate into potential inbounds and outbounds
-    # Inbound lands at airport; outbound departs from airport
-    # Self merge on airport
-    merged = pd.merge(
-        df,
-        df,
-        left_on="dest",
-        right_on="origin",
-        suffixes=("_in", "_out"),
-    )
+    records: list[dict[str, Any]] = []
+    grouped_out = df.groupby(["origin", "flight_date_str"])
 
-    # Filter out same flight matching itself
-    merged = merged[merged["flight_id_in"] != merged["flight_id_out"]]
+    for (airport, fdate), in_group in df.groupby(["dest", "flight_date_str"]):
+        if (airport, fdate) not in grouped_out.groups:
+            continue
+        out_group = grouped_out.get_group((airport, fdate)).sort_values("sched_dep_min")
+        out_deps = out_group["sched_dep_min"].values
 
-    # Filter date relationships: same day or next day overnight
-    date_diff_days = (merged["flight_date_out"] - merged["flight_date_in"]).dt.days
-    valid_date_rel = (date_diff_days == 0) | (date_diff_days == 1)
-    merged = merged[valid_date_rel]
+        for _, in_row in in_group.iterrows():
+            arr_min = int(in_row["sched_arr_min"])
+            i_left = np.searchsorted(out_deps, arr_min + min_layover, side="left")
+            i_right = np.searchsorted(out_deps, arr_min + max_layover, side="right")
+            if i_right > i_left:
+                matched_out = out_group.iloc[i_left:i_right]
+                for _, out_row in matched_out.iterrows():
+                    if in_row["flight_id"] != out_row["flight_id"]:
+                        has_tail = pd.notnull(in_row.get("tail_number")) and pd.notnull(
+                            out_row.get("tail_number")
+                        )
+                        same_tail = bool(
+                            has_tail and in_row.get("tail_number") == out_row.get("tail_number")
+                        )
 
-    # Compute layover minutes using continuous time
-    layovers: list[int] = []
-    valid_indices: list[int] = []
+                        records.append(
+                            {
+                                "airport": airport,
+                                "inbound_id": in_row["flight_id"],
+                                "outbound_id": out_row["flight_id"],
+                                "outbound_date": fdate,
+                                "layover_min": int(out_row["sched_dep_min"] - arr_min),
+                                "same_carrier": in_row["carrier"] == out_row["carrier"],
+                                "same_tail": same_tail,
+                                "delay_gap_min": float(
+                                    out_row["dep_delay_min"] - in_row["arr_delay_min"]
+                                ),
+                                "carrier_in": in_row["carrier"],
+                                "carrier_out": out_row["carrier"],
+                                "sched_arr_min_in": arr_min,
+                                "sched_dep_min_out": int(out_row["sched_dep_min"]),
+                            }
+                        )
+                        if max_connections and len(records) >= max_connections:
+                            break
+            if max_connections and len(records) >= max_connections:
+                break
+        if max_connections and len(records) >= max_connections:
+            break
 
-    for idx, row in merged.iterrows():
-        d_diff = (row["flight_date_out"] - row["flight_date_in"]).days
-        arr_min = int(row["sched_arr_min_in"])
-        dep_min = int(row["sched_dep_min_out"])
+    if not records:
+        cols = [
+            "airport",
+            "inbound_id",
+            "outbound_id",
+            "outbound_date",
+            "layover_min",
+            "same_carrier",
+            "same_tail",
+            "delay_gap_min",
+            "carrier_in",
+            "carrier_out",
+            "sched_arr_min_in",
+            "sched_dep_min_out",
+        ]
+        return pd.DataFrame(columns=cols)
 
-        layover = compute_layover_minutes(
-            arr1_min=arr_min,
-            dep2_min=dep_min,
-            layover_spans_midnight=(d_diff == 1 or dep_min < arr_min),
-        )
-        if min_layover <= layover <= max_layover:
-            layovers.append(layover)
-            valid_indices.append(idx)
-
-    connections = merged.loc[valid_indices].copy()
-    connections["layover_min"] = layovers
-
-    connections["airport"] = connections["dest_in"]
-    connections["inbound_id"] = connections["flight_id_in"]
-    connections["outbound_id"] = connections["flight_id_out"]
-    connections["outbound_date"] = connections["flight_date_out"].dt.strftime("%Y-%m-%d")
-
-    # D = DepDelay(f2) - ArrDelay(f1)
-    connections["delay_gap_min"] = (
-        connections["dep_delay_min_out"] - connections["arr_delay_min_in"]
-    ).astype(float)
-
-    connections["same_carrier"] = connections["carrier_in"] == connections["carrier_out"]
-    has_tail = connections["tail_number_in"].notnull() & connections["tail_number_out"].notnull()
-    connections["same_tail"] = has_tail & (
-        connections["tail_number_in"] == connections["tail_number_out"]
-    )
-
-    out_cols = [
-        "airport",
-        "inbound_id",
-        "outbound_id",
-        "outbound_date",
-        "layover_min",
-        "same_carrier",
-        "same_tail",
-        "delay_gap_min",
-        "carrier_in",
-        "carrier_out",
-        "sched_arr_min_in",
-        "sched_dep_min_out",
-    ]
     result = (
-        connections[out_cols]
+        pd.DataFrame(records)
         .drop_duplicates(subset=["inbound_id", "outbound_id"])
         .reset_index(drop=True)
     )
@@ -189,17 +189,25 @@ def run_connections_pipeline() -> pd.DataFrame:
 
     # 2. Fall back to local interim files or synthetic fixture
     if flights_df is None or flights_df.empty:
-        interim_files = list(Path("data/interim").glob("cleaned_*.csv"))
-        if interim_files:
-            logger.info(f"Reading from interim file: {interim_files[0]}")
-            flights_df = pd.read_csv(interim_files[0])
+        real_interim = [
+            f for f in Path("data/interim").glob("cleaned_*.csv") if "synthetic" not in f.name
+        ]
+        if real_interim:
+            logger.info(f"Concatenating {len(real_interim)} cleaned real flight interim files...")
+            dfs = [pd.read_csv(f) for f in real_interim]
+            flights_df = pd.concat(dfs, ignore_index=True)
         else:
-            fixture = Path("tests/fixtures/synthetic_flights.csv")
-            if fixture.exists():
-                logger.info(f"Reading from fixture: {fixture}")
-                flights_df = pd.read_csv(fixture)
+            interim_files = list(Path("data/interim").glob("cleaned_*.csv"))
+            if interim_files:
+                logger.info(f"Reading from interim file: {interim_files[0]}")
+                flights_df = pd.read_csv(interim_files[0])
             else:
-                raise FileNotFoundError("No flight data found to build connections.")
+                fixture = Path("tests/fixtures/synthetic_flights.csv")
+                if fixture.exists():
+                    logger.info(f"Reading from fixture: {fixture}")
+                    flights_df = pd.read_csv(fixture)
+                else:
+                    raise FileNotFoundError("No flight data found to build connections.")
 
     if "flight_id" not in flights_df.columns:
         flights_df["flight_id"] = range(1, len(flights_df) + 1)

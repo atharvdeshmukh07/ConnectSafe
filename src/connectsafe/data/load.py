@@ -45,6 +45,9 @@ def clean_flight_dataframe(
     }
     df = raw_df.rename(columns={k: v for k, v in col_map.items() if k in raw_df.columns})
 
+    # Deduplicate columns if multiple mapped to same name (e.g. Reporting_Airline and IATA_CODE)
+    df = df.loc[:, ~df.columns.duplicated()]
+
     # 1. Drop cancelled and diverted (report dropped counts per §8.3 / V-D8)
     if "cancelled" in df.columns:
         cancelled_mask = df["cancelled"] == 1
@@ -130,26 +133,7 @@ def load_flights_to_db(
             # Idempotency: remove previous rows from this source file (V-D5)
             cur.execute("DELETE FROM flights WHERE source_file = %s;", (source_file_name,))
 
-            # Batch insert rows
-            records = [
-                (
-                    row["flight_date"],
-                    row["carrier"],
-                    row["flight_number"],
-                    row.get("tail_number", None),
-                    row["origin"],
-                    row["dest"],
-                    int(row["sched_dep_min"]),
-                    int(row["sched_arr_min"]),
-                    bool(row["arr_crosses_midnight"]),
-                    float(row["dep_delay_min"]),
-                    float(row["arr_delay_min"]),
-                    source_file_name,
-                    bool(row.get("synthetic", False)),
-                )
-                for _, row in df.iterrows()
-            ]
-
+            # Batch insert rows in chunks
             insert_sql = """
                 INSERT INTO flights (
                     flight_date, carrier, flight_number, tail_number, origin, dest,
@@ -157,7 +141,31 @@ def load_flights_to_db(
                     dep_delay_min, arr_delay_min, source_file, synthetic
                 ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
             """
-            cur.executemany(insert_sql, records)
+
+            records = [
+                (
+                    str(row.flight_date),
+                    str(row.carrier),
+                    str(row.flight_number),
+                    getattr(row, "tail_number", None)
+                    if pd.notnull(getattr(row, "tail_number", None))
+                    else None,
+                    str(row.origin),
+                    str(row.dest),
+                    int(row.sched_dep_min),
+                    int(row.sched_arr_min),
+                    bool(row.arr_crosses_midnight),
+                    float(row.dep_delay_min),
+                    float(row.arr_delay_min),
+                    source_file_name,
+                    bool(getattr(row, "synthetic", False)),
+                )
+                for row in df.itertuples(index=False)
+            ]
+
+            batch_size = 10000
+            for i in range(0, len(records), batch_size):
+                cur.executemany(insert_sql, records[i : i + batch_size])
 
     logger.info(f"Loaded {len(df)} records into flights table for source {source_file_name}")
     return len(df)

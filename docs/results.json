@@ -1,166 +1,168 @@
 {
   "E1": {
     "suite": "E1_buffer_model",
-    "n": 162,
+    "n": 123,
     "metrics": {
       "pinball_loss_model": {
-        "alpha_0.01": 1.615,
-        "alpha_0.02": 2.208,
-        "alpha_0.05": 4.006,
-        "alpha_0.10": 5.919,
-        "alpha_0.20": 8.395,
-        "alpha_0.50": 11.304
+        "alpha_0.01": 1.474,
+        "alpha_0.02": 2.428,
+        "alpha_0.05": 4.299,
+        "alpha_0.10": 5.989,
+        "alpha_0.20": 8.281,
+        "alpha_0.50": 11.015
       },
       "pinball_loss_baseline_b1": {
-        "alpha_0.01": 1.535,
-        "alpha_0.02": 2.113,
-        "alpha_0.05": 3.526,
-        "alpha_0.10": 5.346,
-        "alpha_0.20": 7.557,
-        "alpha_0.50": 9.877
+        "alpha_0.01": 1.782,
+        "alpha_0.02": 2.361,
+        "alpha_0.05": 3.893,
+        "alpha_0.10": 5.611,
+        "alpha_0.20": 7.691,
+        "alpha_0.50": 10.078
       },
       "empirical_coverage": {
-        "alpha_0.01": 0.9938,
-        "alpha_0.02": 0.9938,
-        "alpha_0.05": 0.9753,
-        "alpha_0.10": 0.9136,
-        "alpha_0.20": 0.858,
-        "alpha_0.50": 0.5741
+        "alpha_0.01": 0.9675,
+        "alpha_0.02": 0.9187,
+        "alpha_0.05": 0.8862,
+        "alpha_0.10": 0.8537,
+        "alpha_0.20": 0.7724,
+        "alpha_0.50": 0.5447
       },
       "coverage_deviations": {
-        "alpha_0.01": 0.0038,
-        "alpha_0.02": 0.0138,
-        "alpha_0.05": 0.0253,
-        "alpha_0.10": 0.0136,
-        "alpha_0.20": 0.058,
-        "alpha_0.50": 0.0741
+        "alpha_0.01": -0.0225,
+        "alpha_0.02": -0.0613,
+        "alpha_0.05": -0.0638,
+        "alpha_0.10": -0.0463,
+        "alpha_0.20": -0.0276,
+        "alpha_0.50": 0.0447
       },
       "sensitivity_analysis": {
         "T_45": {
-          "b2_fixed_success_rate": 0.6296,
-          "model_policy_success_rate": 0.6728,
-          "mean_recommended_layover_min": 102.4
+          "b2_fixed_success_rate": 0.5854,
+          "model_policy_success_rate": 0.7236,
+          "mean_recommended_layover_min": 71.4
         },
         "T_60": {
-          "b2_fixed_success_rate": 0.5432,
-          "model_policy_success_rate": 0.5741,
-          "mean_recommended_layover_min": 117.4
+          "b2_fixed_success_rate": 0.5041,
+          "model_policy_success_rate": 0.6748,
+          "mean_recommended_layover_min": 86.4
         },
         "T_90": {
-          "b2_fixed_success_rate": 0.4136,
-          "model_policy_success_rate": 0.4136,
-          "mean_recommended_layover_min": 147.4
+          "b2_fixed_success_rate": 0.3659,
+          "model_policy_success_rate": 0.5203,
+          "mean_recommended_layover_min": 116.4
         }
       }
     },
     "intervals": {},
     "notes": [
-      "Coverage deviation for alpha_0.20 is +0.058 (> 0.03 tolerance); likely caused by temporal drift or small sample size.",
-      "Coverage deviation for alpha_0.50 is +0.074 (> 0.03 tolerance); likely caused by temporal drift or small sample size."
+      "Coverage deviation for alpha_0.02 is -0.061 (> 0.03 tolerance); likely caused by temporal drift or small sample size.",
+      "Coverage deviation for alpha_0.05 is -0.064 (> 0.03 tolerance); likely caused by temporal drift or small sample size.",
+      "Coverage deviation for alpha_0.10 is -0.046 (> 0.03 tolerance); likely caused by temporal drift or small sample size.",
+      "Coverage deviation for alpha_0.50 is +0.045 (> 0.03 tolerance); likely caused by temporal drift or small sample size."
     ],
     "skipped": false
   },
   "E2": {
     "suite": "E2_recommender",
-    "n": 162,
+    "n": 123,
     "metrics": {
       "model_policy": {
-        "n": 93,
-        "success_rate": 0.957,
+        "n": 71,
+        "success_rate": 0.9155,
         "success_rate_ci_95": [
-          0.9334,
-          0.9802
+          0.885,
+          0.9444
         ],
-        "mean_wait_minutes": 158.4,
+        "mean_wait_minutes": 145.3,
         "mean_wait_ci_95": [
-          149.0,
-          166.5
+          137.8,
+          152.9
         ]
       },
       "earliest_feasible": {
-        "n": 93,
-        "success_rate": 0.9247,
+        "n": 71,
+        "success_rate": 0.9014,
         "success_rate_ci_95": [
-          0.8921,
-          0.9517
+          0.8571,
+          0.9412
         ],
-        "mean_wait_minutes": 138.0,
+        "mean_wait_minutes": 133.3,
         "mean_wait_ci_95": [
-          132.0,
-          144.4
+          124.8,
+          139.5
         ]
       },
       "fixed_buffer": {
-        "n": 74,
-        "success_rate": 0.9865,
+        "n": 51,
+        "success_rate": 0.9804,
         "success_rate_ci_95": [
-          0.9714,
+          0.9458,
           1.0
         ],
-        "mean_wait_minutes": 173.2,
+        "mean_wait_minutes": 165.5,
         "mean_wait_ci_95": [
-          169.3,
-          177.8
+          162.9,
+          167.5
         ]
       },
       "longest_wait": {
-        "n": 106,
-        "success_rate": 0.8774,
+        "n": 85,
+        "success_rate": 0.8118,
         "success_rate_ci_95": [
-          0.8201,
-          0.9146
+          0.7451,
+          0.8846
         ],
-        "mean_wait_minutes": 147.8,
+        "mean_wait_minutes": 132.4,
         "mean_wait_ci_95": [
-          139.8,
-          155.2
+          120.3,
+          144.6
         ]
       }
     },
     "intervals": {
       "model_policy": {
         "success_rate_ci_95": [
-          0.9334,
-          0.9802
+          0.885,
+          0.9444
         ],
         "mean_wait_ci_95": [
-          149.0,
-          166.5
+          137.8,
+          152.9
         ]
       },
       "earliest_feasible": {
         "success_rate_ci_95": [
-          0.8921,
-          0.9517
+          0.8571,
+          0.9412
         ],
         "mean_wait_ci_95": [
-          132.0,
-          144.4
+          124.8,
+          139.5
         ]
       },
       "fixed_buffer": {
         "success_rate_ci_95": [
-          0.9714,
+          0.9458,
           1.0
         ],
         "mean_wait_ci_95": [
-          169.3,
-          177.8
+          162.9,
+          167.5
         ]
       },
       "longest_wait": {
         "success_rate_ci_95": [
-          0.8201,
-          0.9146
+          0.7451,
+          0.8846
         ],
         "mean_wait_ci_95": [
-          139.8,
-          155.2
+          120.3,
+          144.6
         ]
       }
     },
     "notes": [
-      "Evaluated on 162 test connections across four dispatch policies."
+      "Evaluated on 123 test connections across four dispatch policies."
     ],
     "skipped": false
   },

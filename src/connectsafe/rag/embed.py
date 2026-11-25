@@ -25,8 +25,14 @@ def embed_texts(texts: list[str], model_name: str = "all-MiniLM-L6-v2") -> np.nd
             from sentence_transformers import SentenceTransformer
 
             os.environ.setdefault("HF_HUB_OFFLINE", "1")
+            os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+            os.environ.setdefault("OMP_NUM_THREADS", "1")
+            os.environ.setdefault("MKL_NUM_THREADS", "1")
             logger.info(f"Loading SentenceTransformer model {model_name}...")
-            _EMBED_MODEL = SentenceTransformer(model_name)
+            try:
+                _EMBED_MODEL = SentenceTransformer(model_name, local_files_only=True)
+            except Exception:
+                _EMBED_MODEL = SentenceTransformer(model_name)
 
         embeddings = _EMBED_MODEL.encode(texts, convert_to_numpy=True, normalize_embeddings=True)
         return embeddings.astype(float)

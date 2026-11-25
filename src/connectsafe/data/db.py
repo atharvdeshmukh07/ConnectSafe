@@ -19,7 +19,7 @@ def get_db_connection(
     database_url: str | None = None,
 ) -> Generator[psycopg.Connection[Any], None, None]:
     url = database_url or settings.database_url
-    conn = psycopg.connect(url, row_factory=dict_row)
+    conn = psycopg.connect(url, row_factory=dict_row, connect_timeout=2)
     try:
         yield conn
         conn.commit()

@@ -19,16 +19,18 @@ def _get_default_airports() -> list[str]:
     return ["ORD", "ATL"]
 
 
+pg_port = os.getenv("POSTGRES_PORT", "5433")
+DEFAULT_DB_URL = f"postgresql://connectsafe:connectsafe@localhost:{pg_port}/connectsafe"
+DEFAULT_SERVING_DB_URL = (
+    f"postgresql://connectsafe:connectsafe@localhost:{pg_port}/connectsafe_serving"
+)
+
+
 # Immutable configuration container for application settings.
 @dataclass(frozen=True)
 class Config:
-    database_url: str = os.getenv(
-        "DATABASE_URL", "postgresql://connectsafe:connectsafe@localhost:5432/connectsafe"
-    )
-    serving_database_url: str = os.getenv(
-        "SERVING_DATABASE_URL",
-        "postgresql://connectsafe:connectsafe@localhost:5432/connectsafe_serving",
-    )
+    database_url: str = os.getenv("DATABASE_URL", DEFAULT_DB_URL)
+    serving_database_url: str = os.getenv("SERVING_DATABASE_URL", DEFAULT_SERVING_DB_URL)
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     airports: list[str] = field(default_factory=_get_default_airports)
