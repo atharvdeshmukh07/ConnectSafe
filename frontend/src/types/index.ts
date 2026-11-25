@@ -1,67 +1,64 @@
 export interface BufferParams {
   airport: string;
   arrival_hour: number;
-  arrival_weekday: number;
-  target_success_prob: number;
-  terminal_transfer: boolean;
-  has_checked_bag: boolean;
+  weekday: number;
+  target?: number;
+  transfer_minutes?: number;
+  inbound_carrier?: string;
+  outbound_carrier?: string;
 }
 
 export interface BufferResponse {
-  airport: string;
-  arrival_hour: number;
-  arrival_weekday: number;
-  target_success_prob: number;
-  terminal_transfer: boolean;
-  has_checked_bag: boolean;
-  recommended_buffer_minutes: number;
-  probability_of_success: number;
-  model_version: string;
+  required_layover_min: number;
+  target: number;
+  transfer_minutes: number;
+  achieved_probability_at_required: number;
+  extrapolated: boolean;
+  method: string;
+  notes: string[];
 }
 
-export interface FlightRecommendation {
-  flight_number: string;
+export interface FlightOption {
   carrier: string;
-  origin: string;
-  destination: string;
-  departure_time: string;
-  arrival_time: string;
-  layover_minutes: number;
-  required_buffer_minutes: number;
+  flight_number: string;
+  dest: string;
+  sched_dep_min: number;
+  wait_minutes: number;
   success_probability: number;
-  score: number;
-  reason: string;
+  target_met: boolean;
+  reasons: string[];
 }
 
 export interface RankParams {
-  inbound_arrival: string;
-  connection_airport: string;
-  target_success_prob?: number;
+  airport: string;
+  arrival_minutes: number;
+  weekday: number;
+  inbound_carrier?: string;
   has_checked_bag?: boolean;
-  terminal_transfer?: boolean;
-  max_candidates?: number;
-  preferred_carriers?: string[];
-  disliked_carriers?: string[];
+  target?: number;
+  preferences?: Record<string, unknown>;
 }
 
 export interface RankResponse {
-  status: string;
-  count: number;
-  recommendations: FlightRecommendation[];
+  recommended: FlightOption | null;
+  alternatives: FlightOption[];
+  target_met: boolean;
+  notes: string[];
 }
 
-export interface PolicyResult {
-  source_file: string;
+export interface PolicyChunkResult {
+  chunk_id: string;
+  doc_id: string;
   heading: string;
-  content: string;
-  verbatim_verified: boolean;
-  score: number;
+  text: string;
+  source_url?: string;
+  retrieved_on?: string;
+  score?: number;
+  verbatim_verified?: boolean;
 }
 
 export interface PolicyResponse {
-  status: string;
-  query: string;
-  results: PolicyResult[];
+  results: PolicyChunkResult[];
 }
 
 export interface ChatMessage {
@@ -73,11 +70,23 @@ export interface ChatMessage {
   toolCalls?: Array<{
     name: string;
     args: Record<string, unknown>;
+    result?: Record<string, unknown>;
   }>;
+  disclaimer?: string;
 }
 
 export interface FeedbackParams {
   chat_id: string;
-  thumb: number;
-  comment?: string;
+  thumbs: -1 | 1;
+}
+
+export interface HealthResponse {
+  status: string;
+  db_ok: boolean;
+  data_window: {
+    min_date: string;
+    max_date: string;
+  };
+  model_version: string;
+  airports: string[];
 }

@@ -5,6 +5,7 @@ import {
   RankResponse,
   PolicyResponse,
   FeedbackParams,
+  HealthResponse,
 } from "@/types";
 
 const API_BASE =
@@ -13,26 +14,34 @@ const API_BASE =
     ? "http://localhost:8000"
     : "");
 
-export async function fetchHealth(): Promise<{ status: string; version?: string }> {
+export async function fetchHealth(): Promise<HealthResponse> {
   try {
     const res = await fetch(`${API_BASE}/health`);
     if (!res.ok) throw new Error(`Health check failed: ${res.statusText}`);
     return await res.json();
   } catch (err) {
     console.warn("Backend offline or unreachable:", err);
-    return { status: "offline" };
+    return {
+      status: "offline",
+      db_ok: false,
+      data_window: { min_date: "2026-01-01", max_date: "2026-03-31" },
+      model_version: "1.0.0",
+      airports: ["ORD", "ATL"],
+    };
   }
 }
 
 export async function fetchBuffer(params: BufferParams): Promise<BufferResponse> {
   const query = new URLSearchParams({
-    airport: params.airport,
+    airport: params.airport.toUpperCase(),
     arrival_hour: params.arrival_hour.toString(),
-    arrival_weekday: params.arrival_weekday.toString(),
-    target_success_prob: params.target_success_prob.toString(),
-    terminal_transfer: params.terminal_transfer ? "true" : "false",
-    has_checked_bag: params.has_checked_bag ? "true" : "false",
+    weekday: params.weekday.toString(),
+    target: (params.target ?? 0.95).toString(),
+    transfer_minutes: (params.transfer_minutes ?? 60).toString(),
   });
+
+  if (params.inbound_carrier) query.set("inbound_carrier", params.inbound_carrier);
+  if (params.outbound_carrier) query.set("outbound_carrier", params.outbound_carrier);
 
   const res = await fetch(`${API_BASE}/buffer?${query.toString()}`);
   if (!res.ok) {
@@ -43,10 +52,20 @@ export async function fetchBuffer(params: BufferParams): Promise<BufferResponse>
 }
 
 export async function fetchRecommendations(params: RankParams): Promise<RankResponse> {
+  const payload = {
+    airport: params.airport.toUpperCase(),
+    arrival_minutes: params.arrival_minutes,
+    weekday: params.weekday,
+    inbound_carrier: params.inbound_carrier || null,
+    has_checked_bag: Boolean(params.has_checked_bag),
+    target: params.target ?? 0.95,
+    preferences: params.preferences || null,
+  };
+
   const res = await fetch(`${API_BASE}/rank`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(params),
+    body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
@@ -56,7 +75,7 @@ export async function fetchRecommendations(params: RankParams): Promise<RankResp
   return await res.json();
 }
 
-export async function searchPolicy(query: string, k: number = 3): Promise<PolicyResponse> {
+export async function searchPolicy(query: string, k: number = 5): Promise<PolicyResponse> {
   const res = await fetch(`${API_BASE}/policy/search`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -72,12 +91,23 @@ export async function searchPolicy(query: string, k: number = 3): Promise<Policy
 
 export async function sendChatMessage(
   message: string,
-  userId: string = "user_default"
-): Promise<{ response: string; chat_id: string; tool_calls?: Array<{ name: string; args: Record<string, unknown> }> }> {
+  userId?: string
+): Promise<{
+  reply: string;
+  chat_id: string;
+  user_id: string;
+  tool_calls: Array<{
+    name: string;
+    args: Record<string, unknown>;
+    result?: Record<string, unknown>;
+  }>;
+  clarification_needed: boolean;
+  disclaimer: string;
+}> {
   const res = await fetch(`${API_BASE}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message, user_id: userId }),
+    body: JSON.stringify({ message, user_id: userId || null }),
   });
 
   if (!res.ok) {
@@ -87,7 +117,7 @@ export async function sendChatMessage(
   return await res.json();
 }
 
-export async function sendFeedback(params: FeedbackParams): Promise<{ status: string }> {
+export async function sendFeedback(params: FeedbackParams): Promise<{ ok: boolean }> {
   const res = await fetch(`${API_BASE}/feedback`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
