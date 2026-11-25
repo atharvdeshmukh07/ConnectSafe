@@ -2,12 +2,27 @@
 
 from __future__ import annotations
 
+import zipfile
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
 from connectsafe.logging_setup import logger
+
+
+def read_raw_flight_csv(
+    file_path: Path | str, nrows: int | None = None, usecols: list[str] | None = None
+) -> pd.DataFrame:
+    """Reads CSV directly or from inside a BTS zip archive."""
+    p = Path(file_path)
+    if p.suffix == ".zip":
+        with zipfile.ZipFile(p, "r") as z:
+            csv_name = next(n for n in z.namelist() if n.endswith(".csv"))
+            with z.open(csv_name) as f:
+                return pd.read_csv(f, nrows=nrows, usecols=usecols, low_memory=False)
+    return pd.read_csv(p, nrows=nrows, usecols=usecols, low_memory=False)
+
 
 REQUIRED_CONCEPTS = {
     "flight_date": ["FlightDate", "flight_date"],
@@ -29,7 +44,7 @@ def inspect_file(file_path: Path | str) -> dict[str, Any]:
         raise FileNotFoundError(f"File not found: {path}")
 
     # Read sample to detect columns and format
-    df = pd.read_csv(path, nrows=5000)
+    df = read_raw_flight_csv(path, nrows=5000)
 
     col_map: dict[str, str] = {}
     missing_concepts: list[str] = []
@@ -41,8 +56,8 @@ def inspect_file(file_path: Path | str) -> dict[str, Any]:
         else:
             missing_concepts.append(concept)
 
-    # Read full file or chunked stats
-    full_df = pd.read_csv(path)
+    # Read full file
+    full_df = read_raw_flight_csv(path)
     row_count = len(full_df)
 
     date_col = col_map.get("flight_date")

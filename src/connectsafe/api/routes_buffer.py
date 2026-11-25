@@ -100,7 +100,9 @@ def get_buffer(
         if calibrator.ensemble.models:
             from connectsafe.model.features import build_booking_features
 
-            X, _ = build_booking_features(input_df)
+            X, _ = build_booking_features(
+                input_df, expected_columns=calibrator.ensemble.feature_names
+            )
             quantiles = calibrator.predict(X)[0]
         else:
             # Deterministic quantile curve based on arrival hour congestion

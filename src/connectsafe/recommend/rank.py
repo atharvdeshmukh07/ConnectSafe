@@ -106,7 +106,9 @@ def rank_flights(
                     }
                 ]
             )
-            X, _ = build_booking_features(row_df)
+            X, _ = build_booking_features(
+                row_df, expected_columns=calibrator.ensemble.feature_names
+            )
             q = calibrator.predict(X)[0]
             prob, _ = estimate_success_probability(q, calibrator.alphas, wait, transfer_min)
         else:

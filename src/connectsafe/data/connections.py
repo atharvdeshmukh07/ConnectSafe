@@ -166,3 +166,64 @@ def sample_connections(
     res = df.loc[sampled_indices].reset_index(drop=True)
     logger.info(f"Sampled {len(res)} connections from {len(df)} candidates (seed={seed})")
     return res
+
+
+def run_connections_pipeline() -> pd.DataFrame:
+    """End-to-end connection pairing, sampling, and temporal splitting."""
+    from pathlib import Path
+
+    from connectsafe.config import settings
+    from connectsafe.data.db import get_db_connection
+
+    flights_df: pd.DataFrame | None = None
+
+    # 1. Try reading from database
+    try:
+        with get_db_connection() as conn:
+            query = "SELECT * FROM flights WHERE origin IN %s OR dest IN %s;"
+            target_airports = tuple(settings.airports)
+            flights_df = pd.read_sql_query(query, conn, params=(target_airports, target_airports))
+            logger.info(f"Loaded {len(flights_df)} flights from PostgreSQL database")
+    except Exception as exc:
+        logger.warning(f"Could not read from database ({exc}); trying local files")
+
+    # 2. Fall back to local interim files or synthetic fixture
+    if flights_df is None or flights_df.empty:
+        interim_files = list(Path("data/interim").glob("cleaned_*.csv"))
+        if interim_files:
+            logger.info(f"Reading from interim file: {interim_files[0]}")
+            flights_df = pd.read_csv(interim_files[0])
+        else:
+            fixture = Path("tests/fixtures/synthetic_flights.csv")
+            if fixture.exists():
+                logger.info(f"Reading from fixture: {fixture}")
+                flights_df = pd.read_csv(fixture)
+            else:
+                raise FileNotFoundError("No flight data found to build connections.")
+
+    if "flight_id" not in flights_df.columns:
+        flights_df["flight_id"] = range(1, len(flights_df) + 1)
+
+    # 3. Build connection pairs
+    print(f"Building candidate connections from {len(flights_df)} flight records...")
+    candidates = build_connections_from_flights(flights_df, min_layover=30, max_layover=240)
+
+    # 4. Stratified sampling
+    sampled = sample_connections(candidates, max_inbounds_per_outbound=20, seed=settings.seed)
+
+    # 5. Temporal date split assignment
+    split_df = assign_date_splits(sampled)
+
+    # 6. Save locally for training
+    interim_dir = Path("data/interim")
+    interim_dir.mkdir(parents=True, exist_ok=True)
+    out_path = interim_dir / "connections.csv"
+    split_df.to_csv(out_path, index=False)
+    print(f"Successfully generated {len(split_df)} connections saved to {out_path}")
+    print("Split distribution:", split_df["split"].value_counts().to_dict())
+
+    return split_df
+
+
+if __name__ == "__main__":
+    run_connections_pipeline()

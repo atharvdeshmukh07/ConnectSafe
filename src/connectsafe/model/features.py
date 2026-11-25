@@ -42,14 +42,23 @@ def build_booking_features(
     res["airport"] = df["airport"].astype(str)
 
     # 2. Scheduled arrival hour of flight 1 (0-23)
-    res["arr_hour_in"] = (df["sched_arr_min_in"] // 60).astype(int)
+    if "arr_hour_in" in df.columns:
+        res["arr_hour_in"] = df["arr_hour_in"].astype(int)
+    else:
+        res["arr_hour_in"] = (df["sched_arr_min_in"] // 60).astype(int)
 
     # 3. Scheduled departure hour of flight 2 (0-23)
-    res["dep_hour_out"] = (df["sched_dep_min_out"] // 60).astype(int)
+    if "dep_hour_out" in df.columns:
+        res["dep_hour_out"] = df["dep_hour_out"].astype(int)
+    else:
+        res["dep_hour_out"] = (df["sched_dep_min_out"] // 60).astype(int)
 
     # 4. Outbound weekday (0=Mon..6=Sun)
-    outbound_dates = pd.to_datetime(df["outbound_date"])
-    res["weekday"] = outbound_dates.dt.day_of_week.astype(int)
+    if "weekday" in df.columns:
+        res["weekday"] = df["weekday"].astype(int)
+    else:
+        outbound_dates = pd.to_datetime(df["outbound_date"])
+        res["weekday"] = outbound_dates.dt.day_of_week.astype(int)
 
     # 5. Scheduled layover minutes
     res["layover_min"] = df["layover_min"].astype(float)

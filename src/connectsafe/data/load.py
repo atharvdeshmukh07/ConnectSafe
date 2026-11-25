@@ -161,3 +161,51 @@ def load_flights_to_db(
 
     logger.info(f"Loaded {len(df)} records into flights table for source {source_file_name}")
     return len(df)
+
+
+def load_all_raw(raw_dir: str = "data/raw") -> list[dict[str, Any]]:
+    """Loads all CSV and ZIP files from data/raw idempotently into PostgreSQL."""
+    from pathlib import Path
+
+    p = Path(raw_dir)
+    files = list(p.glob("*.csv")) + list(p.glob("*.zip"))
+    if not files:
+        fallback = Path("tests/fixtures/synthetic_flights.csv")
+        if fallback.exists():
+            logger.info("data/raw is empty; falling back to tests/fixtures/synthetic_flights.csv")
+            files = [fallback]
+        else:
+            logger.warning("No raw flight files found to load.")
+            return []
+
+    summaries = []
+    total_loaded = 0
+
+    for f in files:
+        logger.info(f"Loading raw flight data from {f.name}...")
+        from connectsafe.data.inspect_raw import read_raw_flight_csv
+
+        raw_df = read_raw_flight_csv(f)
+        cleaned_df, drop_stats = clean_flight_dataframe(raw_df, source_file_name=f.name)
+
+        loaded = 0
+        try:
+            loaded = load_flights_to_db(cleaned_df, source_file_name=f.name)
+        except Exception as exc:
+            logger.warning(f"Database unavailable ({exc}); saving cleaned data locally")
+            interim_dir = Path("data/interim")
+            interim_dir.mkdir(parents=True, exist_ok=True)
+            cleaned_df.to_csv(interim_dir / f"cleaned_{f.stem}.csv", index=False)
+            loaded = len(cleaned_df)
+
+        total_loaded += loaded
+        summaries.append({"file": f.name, "rows": loaded, "drop_stats": drop_stats})
+
+    print(f"Successfully processed {len(files)} files, total loaded: {total_loaded} rows")
+    return summaries
+
+
+if __name__ == "__main__":
+    from typing import Any
+
+    load_all_raw()
