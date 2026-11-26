@@ -19,7 +19,18 @@ def get_db_connection(
     database_url: str | None = None,
 ) -> Generator[psycopg.Connection[Any], None, None]:
     url = database_url or settings.database_url
-    conn = psycopg.connect(url, row_factory=dict_row, connect_timeout=2)
+    try:
+        conn = psycopg.connect(url, row_factory=dict_row, connect_timeout=2)
+    except psycopg.OperationalError as e:
+        # If port 5432 failed (e.g. host collision with native macOS postgres), try 5433
+        if ":5432" in url:
+            fallback_url = url.replace(":5432", ":5433")
+            logger.warning(
+                f"Database connection to {url} failed ({e}); falling back to {fallback_url}"
+            )
+            conn = psycopg.connect(fallback_url, row_factory=dict_row, connect_timeout=2)
+        else:
+            raise
     try:
         yield conn
         conn.commit()

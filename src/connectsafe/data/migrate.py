@@ -76,4 +76,5 @@ def run_migrations(
 
 
 if __name__ == "__main__":
-    run_migrations()
+    res = run_migrations()
+    print(f"Database migrations complete. Applied {len(res)} pending migration(s).")
