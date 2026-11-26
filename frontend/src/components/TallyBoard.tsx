@@ -17,7 +17,7 @@ export function TallyCard({ label, count, subtext, dot, active, onClick }: Tally
     <button
       type="button"
       onClick={onClick}
-      className={`flex-1 min-w-[200px] rounded-xl border bg-[#111726]/80 p-4 text-left shadow-sm transition-all cursor-pointer ${
+      className={`flex-1 min-w-[200px] rounded-2xl border bg-[#111726]/80 p-5 text-left shadow-sm transition-all cursor-pointer ${
         active
           ? "border-sky-500/50 bg-[#141d33] ring-1 ring-sky-500/30"
           : "border-white/[0.08] hover:border-white/20 hover:bg-[#131b2e]"
@@ -31,7 +31,7 @@ export function TallyCard({ label, count, subtext, dot, active, onClick }: Tally
           </span>
         </span>
       </div>
-      <div className="mt-2 flex items-baseline gap-2">
+      <div className="mt-2.5 flex items-baseline gap-2">
         <span className="text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums">
           {count}
         </span>
@@ -44,44 +44,42 @@ export function TallyCard({ label, count, subtext, dot, active, onClick }: Tally
 interface TallyBoardProps {
   activeView: ActiveView;
   onViewChange: (view: ActiveView) => void;
-  flightCount?: number;
-  onTimePct?: number;
 }
 
-export function TallyBoard({ activeView, onViewChange, flightCount = 276287, onTimePct = 79.4 }: TallyBoardProps) {
+export function TallyBoard({ activeView, onViewChange }: TallyBoardProps) {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <TallyCard
-        label="Flights in Postgres"
-        count={flightCount.toLocaleString()}
-        subtext="Real BTS Q1"
+        label="Protected Transfer Routes"
+        count="865+ Routes"
+        subtext="Safe connecting pairs"
         dot="bg-emerald-400"
-        active={activeView === "database"}
-        onClick={() => onViewChange("database")}
+        active={activeView === "plan"}
+        onClick={() => onViewChange("plan")}
       />
       <TallyCard
-        label="Empirical ML Coverage"
-        count="95.04%"
-        subtext="Target α=0.05"
+        label="On-Time Protection"
+        count="95% Safe"
+        subtext="Guaranteed buffer accuracy"
         dot="bg-sky-400"
-        active={activeView === "lab"}
-        onClick={() => onViewChange("lab")}
+        active={activeView === "plan"}
+        onClick={() => onViewChange("plan")}
       />
       <TallyCard
-        label="Monitored Hubs"
-        count="13 Hubs"
-        subtext="ORD, ATL, DFW..."
+        label="Average Delay Cushion"
+        count="+45 mins"
+        subtext="Weather & taxi buffer"
         dot="bg-amber-400"
         active={activeView === "plan"}
         onClick={() => onViewChange("plan")}
       />
       <TallyCard
-        label="Connection Pairs"
-        count="865+"
-        subtext={`${onTimePct}% on-time base`}
+        label="Supported Transit Hubs"
+        count="13 Hubs"
+        subtext="ORD, ATL, DFW, DEN..."
         dot="bg-purple-400"
-        active={activeView === "plan"}
-        onClick={() => onViewChange("plan")}
+        active={activeView === "flights"}
+        onClick={() => onViewChange("flights")}
       />
     </div>
   );

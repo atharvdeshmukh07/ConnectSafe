@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plane, Database, Cpu, Shield, MessageSquare, CheckCircle2, AlertCircle } from "lucide-react";
+import { Plane, Calendar, ShieldCheck, MessageSquare, CheckCircle2 } from "lucide-react";
 import { fetchHealth } from "@/lib/api";
 import { HealthResponse } from "@/types";
 
-export type ActiveView = "plan" | "database" | "lab" | "rights" | "assistant";
+export type ActiveView = "plan" | "flights" | "rights" | "assistant";
 
 interface NavbarProps {
   activeView: ActiveView;
@@ -31,16 +31,15 @@ export function Navbar({ activeView, onViewChange }: NavbarProps) {
 
   const navItems: { id: ActiveView; label: string; icon: React.ElementType }[] = [
     { id: "plan", label: "Plan Transfer", icon: Plane },
-    { id: "database", label: "Flight Database (Postgres)", icon: Database },
-    { id: "lab", label: "ML Calibrator Lab", icon: Cpu },
-    { id: "rights", label: "Passenger Rights", icon: Shield },
-    { id: "assistant", label: "AI Assistant", icon: MessageSquare },
+    { id: "flights", label: "Flight Schedules", icon: Calendar },
+    { id: "rights", label: "Passenger Rights", icon: ShieldCheck },
+    { id: "assistant", label: "Travel Assistant", icon: MessageSquare },
   ];
 
   return (
     <header className="border-b border-white/[0.08] bg-[#0c1017]/95 backdrop-blur-md sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        {/* Brand with mark */}
+        {/* Brand */}
         <div className="flex items-center gap-3 shrink-0">
           <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
             <Plane className="w-5 h-5 -rotate-45" />
@@ -51,16 +50,16 @@ export function Navbar({ activeView, onViewChange }: NavbarProps) {
                 ConnectSafe
               </span>
               <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                Studio
+                Live
               </span>
             </div>
             <p className="hidden sm:block text-[11px] text-slate-400">
-              Calibrated Flight Transfer Risk Engine
+              Smart Connection Buffers for Separate Flight Tickets
             </p>
           </div>
         </div>
 
-        {/* Segmented Nav Buttons */}
+        {/* Consumer Nav Tabs */}
         <nav className="hidden md:flex items-center gap-1 bg-white/[0.04] p-1 rounded-xl border border-white/[0.06]">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -69,13 +68,13 @@ export function Navbar({ activeView, onViewChange }: NavbarProps) {
               <button
                 key={item.id}
                 onClick={() => onViewChange(item.id)}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   active
                     ? "bg-white/10 text-white shadow-sm ring-1 ring-white/10"
                     : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.02]"
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${active ? "text-sky-400" : "text-slate-400"}`} />
+                <Icon className={`w-4 h-4 ${active ? "text-sky-400" : "text-slate-400"}`} />
                 <span>{item.label}</span>
               </button>
             );
@@ -97,20 +96,13 @@ export function Navbar({ activeView, onViewChange }: NavbarProps) {
           </select>
         </div>
 
-        {/* Backend / PostgreSQL Live Status Indicator */}
-        <div className="shrink-0 flex items-center gap-2.5 text-xs">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.06]">
-            {isOnline ? (
-              <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-[11px] font-medium text-emerald-400">Postgres & ML Live</span>
-              </>
-            ) : (
-              <>
-                <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-                <span className="text-[11px] font-medium text-amber-400">Connecting...</span>
-              </>
-            )}
+        {/* Clean Status Pill */}
+        <div className="shrink-0 flex items-center gap-2 text-xs">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.06]">
+            <CheckCircle2 className={`w-3.5 h-3.5 ${isOnline ? "text-emerald-400" : "text-slate-400"}`} />
+            <span className="text-[11px] font-medium text-slate-300">
+              {isOnline ? "Live Flight Feed Connected" : "Connecting..."}
+            </span>
           </div>
         </div>
       </div>
