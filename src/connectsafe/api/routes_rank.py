@@ -25,10 +25,23 @@ def get_cached_schedule():
 
     from pathlib import Path
 
+    import pandas as pd
+
+    # Try loading from real cleaned BTS data first
+    data_dir = Path("data/interim")
+    fname = "cleaned_On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2024_1.csv"
+    real_csv = data_dir / fname
+    if real_csv.exists():
+        try:
+            df = pd.read_csv(real_csv, nrows=60000)
+            _CACHED_SCHEDULE = derive_typical_schedule(df, min_support_days=2)
+            if len(_CACHED_SCHEDULE) > 0:
+                return _CACHED_SCHEDULE
+        except Exception:
+            pass
+
     fixture = Path("tests/fixtures/synthetic_flights.csv")
     if fixture.exists():
-        import pandas as pd
-
         df = pd.read_csv(fixture)
         _CACHED_SCHEDULE = derive_typical_schedule(df, min_support_days=1)
         return _CACHED_SCHEDULE

@@ -6,6 +6,8 @@ import {
   PolicyResponse,
   FeedbackParams,
   HealthResponse,
+  FlightListResponse,
+  FlightSummaryResponse,
 } from "@/types";
 
 const API_BASE =
@@ -127,6 +129,39 @@ export async function sendFeedback(params: FeedbackParams): Promise<{ ok: boolea
   if (!res.ok) {
     const errorBody = await res.text();
     throw new Error(`Feedback submission failed: ${errorBody || res.statusText}`);
+  }
+  return await res.json();
+}
+
+export async function fetchFlightList(params: {
+  q?: string;
+  origin?: string;
+  dest?: string;
+  carrier?: string;
+  min_delay?: number;
+  limit?: number;
+  offset?: number;
+}): Promise<FlightListResponse> {
+  const query = new URLSearchParams();
+  if (params.q) query.set("q", params.q);
+  if (params.origin) query.set("origin", params.origin);
+  if (params.dest) query.set("dest", params.dest);
+  if (params.carrier) query.set("carrier", params.carrier);
+  if (params.min_delay !== undefined) query.set("min_delay", params.min_delay.toString());
+  if (params.limit) query.set("limit", params.limit.toString());
+  if (params.offset !== undefined) query.set("offset", params.offset.toString());
+
+  const res = await fetch(`${API_BASE}/flights?${query.toString()}`);
+  if (!res.ok) {
+    throw new Error(`Flight query failed: ${res.statusText}`);
+  }
+  return await res.json();
+}
+
+export async function fetchFlightSummary(): Promise<FlightSummaryResponse> {
+  const res = await fetch(`${API_BASE}/flights/summary`);
+  if (!res.ok) {
+    throw new Error(`Flight summary failed: ${res.statusText}`);
   }
   return await res.json();
 }

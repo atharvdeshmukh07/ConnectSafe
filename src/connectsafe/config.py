@@ -16,7 +16,21 @@ def _get_default_airports() -> list[str]:
     raw = os.getenv("AIRPORTS", "")
     if raw.strip():
         return [a.strip().upper() for a in raw.split(",") if a.strip()]
-    return ["ORD", "ATL"]
+    return [
+        "ORD",
+        "ATL",
+        "DFW",
+        "DEN",
+        "LAX",
+        "LGA",
+        "JFK",
+        "MIA",
+        "EWR",
+        "BOS",
+        "SEA",
+        "PHX",
+        "SFO",
+    ]
 
 
 pg_port = os.getenv("POSTGRES_PORT", "5433")

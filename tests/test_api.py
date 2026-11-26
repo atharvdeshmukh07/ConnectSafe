@@ -102,3 +102,21 @@ def test_rate_limiter_sliding_window():
     assert limiter.is_allowed(client_ip) is True
     assert limiter.is_allowed(client_ip) is True
     assert limiter.is_allowed(client_ip) is False  # 4th request blocked
+
+
+def test_flights_endpoints(client):
+    """Verify /flights and /flights/summary endpoints return expected structures."""
+    res_list = client.get("/flights", params={"limit": 10})
+    assert res_list.status_code == 200
+    data = res_list.json()
+    assert "total" in data
+    assert "items" in data
+    assert "limit" in data
+    assert data["limit"] == 10
+
+    res_summary = client.get("/flights/summary")
+    assert res_summary.status_code == 200
+    summary = res_summary.json()
+    assert "total_flights" in summary
+    assert summary["total_flights"] > 0
+    assert "on_time_pct" in summary

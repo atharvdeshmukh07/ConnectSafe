@@ -90,3 +90,36 @@ export interface HealthResponse {
   model_version: string;
   airports: string[];
 }
+
+export interface FlightRecord {
+  flight_id: number;
+  flight_date: string;
+  carrier: string;
+  flight_number: string;
+  tail_number: string | null;
+  origin: string;
+  dest: string;
+  sched_dep_min: number;
+  sched_arr_min: number;
+  dep_delay_min: number | null;
+  arr_delay_min: number | null;
+}
+
+export interface FlightListResponse {
+  total: number;
+  limit: number;
+  offset: number;
+  items: FlightRecord[];
+  error?: string;
+}
+
+export interface FlightSummaryResponse {
+  total_flights: number;
+  total_origins: number;
+  total_carriers: number;
+  avg_delay_min: number;
+  on_time_pct: number;
+  min_date: string;
+  max_date: string;
+  database_online: boolean;
+}
