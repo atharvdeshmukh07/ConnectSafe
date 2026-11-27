@@ -12,13 +12,13 @@ export default function Home() {
   const [activeView, setActiveView] = useState<ActiveView>("plan");
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#090d16] text-slate-100 selection:bg-sky-500 selection:text-slate-950">
+    <div className="flex flex-col min-h-screen text-slate-100 selection:bg-sky-500 selection:text-slate-950">
       {/* Header & Navbar */}
       <Navbar activeView={activeView} onViewChange={setActiveView} />
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
-        {/* Top Summary Cards */}
+      {/* Main Full-Scale Content Area */}
+      <main className="flex-1 w-full max-w-[1550px] mx-auto px-4 sm:px-8 lg:px-10 py-8 space-y-10">
+        {/* Top Summary Tally Cards */}
         <TallyBoard activeView={activeView} onViewChange={setActiveView} />
 
         {/* Selected Product View */}
@@ -29,17 +29,17 @@ export default function Home() {
       </main>
 
       {/* Clean Footer */}
-      <footer className="border-t border-white/[0.08] py-8 px-4 text-xs text-slate-500 bg-[#070a12]">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <footer className="border-t border-white/[0.08] py-8 px-6 text-xs text-slate-400 bg-[#070a12]/90 backdrop-blur-md">
+        <div className="max-w-[1550px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-300">ConnectSafe</span>
-            <span>&bull;</span>
-            <span>Connection Buffer &amp; Transfer Planner for Separate Flight Tickets</span>
+            <span className="font-bold text-white text-sm">ConnectSafe</span>
+            <span className="text-slate-500">&bull;</span>
+            <span>Intelligent Layover Buffer Engine for Separate Flight Tickets</span>
           </div>
-          <div className="flex items-center gap-4 text-slate-400 text-[11px]">
-            <span>Sourced from US Bureau of Transportation Statistics Flight Data</span>
-            <span>&bull;</span>
-            <span>DOT 14 CFR Part 259 Protection</span>
+          <div className="flex items-center gap-4 text-slate-400 text-xs">
+            <span>US DOT Bureau of Transportation Statistics Flight Data</span>
+            <span className="text-slate-600">&bull;</span>
+            <span>14 CFR Part 259 Consumer Protection</span>
           </div>
         </div>
       </footer>
