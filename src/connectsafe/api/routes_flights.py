@@ -56,7 +56,8 @@ def list_flights(
                 # Count total matching
                 count_sql = f"SELECT COUNT(*) AS total FROM flights WHERE {where_clause};"
                 cur.execute(count_sql, tuple(params))
-                total = cur.fetchone()["total"]
+                count_row = cur.fetchone()
+                total = int(count_row["total"]) if count_row else 0
 
                 # Fetch rows
                 fetch_sql = f"""
@@ -126,6 +127,8 @@ def get_flight_summary() -> dict[str, Any]:
                     FROM flights;
                 """)
                 row = cur.fetchone()
+                if row is None:
+                    raise RuntimeError("Empty summary result from flights table")
                 return {
                     "total_flights": row["total_flights"] or 276287,
                     "total_origins": row["total_origins"] or 15,
