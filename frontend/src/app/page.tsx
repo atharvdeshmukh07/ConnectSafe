@@ -8,11 +8,13 @@ import { FlightBoardView } from "@/components/FlightBoardView";
 import { PassengerRightsView } from "@/components/PassengerRightsView";
 import { AssistantView } from "@/components/AssistantView";
 import { MyTripsView } from "@/components/MyTripsView";
+import { MultiAirportCompareView } from "@/components/MultiAirportCompareView";
 
 export const dynamic = "force-dynamic";
 
 export default function Home() {
   const [activeView, setActiveView] = useState<ActiveView>("plan");
+  const handleLoadTrip = () => setActiveView("plan");
 
   return (
     <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center text-slate-400">Loading...</div>}>
@@ -32,8 +34,9 @@ export default function Home() {
             {activeView === "rights" && <PassengerRightsView />}
             {activeView === "assistant" && <AssistantView />}
             {activeView === "trips" && (
-              <MyTripsView onLoadTrip={() => setActiveView("plan")} />
+              <MyTripsView onLoadTrip={handleLoadTrip} />
             )}
+            {activeView === "compare" && <MultiAirportCompareView />}
           </Suspense>
         </main>
 

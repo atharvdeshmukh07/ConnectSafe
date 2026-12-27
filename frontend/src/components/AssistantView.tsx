@@ -58,6 +58,10 @@ const INITIAL_CONVERSATION: ChatMessage[] = [
 export function AssistantView() {
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_CONVERSATION);
   const [loading, setLoading] = useState(false);
+  const [userId, setUserId] = useState<string | undefined>(() => {
+    if (typeof window === "undefined") return undefined;
+    return window.sessionStorage.getItem("connectsafe_user_id") || undefined;
+  });
   const [feedback, setFeedback] = useState<Record<string, number>>({});
   const [expandedTools, setExpandedTools] = useState<Record<string, boolean>>({});
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -98,7 +102,13 @@ export function AssistantView() {
       setLoading(true);
 
       try {
-        const res = await sendChatMessage(text);
+        const res = await sendChatMessage(text, userId);
+        if (res.user_id && res.user_id !== userId) {
+          setUserId(res.user_id);
+          if (typeof window !== "undefined") {
+            window.sessionStorage.setItem("connectsafe_user_id", res.user_id);
+          }
+        }
         const assistantMessage: ChatMessage = {
           id: nextId(),
           role: "assistant",
@@ -128,7 +138,7 @@ export function AssistantView() {
         setLoading(false);
       }
     },
-    [loading, reset]
+    [loading, reset, userId]
   );
 
   const handleFeedback = async (chatId: string, thumbs: -1 | 1) => {

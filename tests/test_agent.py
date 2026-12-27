@@ -103,3 +103,62 @@ def test_chat_and_feedback_api_endpoints():
     fb_res = client.post("/feedback", json=fb_payload)
     assert fb_res.status_code == 200
     assert fb_res.json()["ok"] is True
+
+
+def test_offline_agent_greeting_and_clarification():
+    """Verify greetings return helpful guidance rather than a canned analysis string."""
+    for greeting in ["hi", "hello", "help"]:
+        resp = run_agent_turn(greeting, user_id="greet-user", client=FakeLLMClient())
+        assert resp.tool_calls == []
+        assert "ConnectSafe" in resp.reply
+        assert "was analyzed" not in resp.reply
+
+    unknown = run_agent_turn("tell me a joke about cats", user_id="u2", client=FakeLLMClient())
+    assert unknown.clarification_needed is True
+    assert unknown.tool_calls == []
+    assert "ConnectSafe" in unknown.reply
+
+
+def test_offline_agent_parses_buffer_rank_policy_and_preferences():
+    """Verify offline heuristic routes to the right tool with parsed parameters."""
+    buf_resp = run_agent_turn(
+        "What is the safe layover for LAX at 16:00 on Friday with checked bags at 90%?",
+        user_id="parse-user",
+        client=FakeLLMClient(),
+    )
+    assert buf_resp.tool_calls[0]["name"] == "get_buffer"
+    args = buf_resp.tool_calls[0]["args"]
+    assert args["airport"] == "LAX"
+    assert args["arrival_hour"] == 16
+    assert args["weekday"] == 4
+    assert args["transfer_minutes"] == 60
+    assert args["target"] == pytest.approx(0.90)
+    assert "LAX" in buf_resp.reply
+    assert "minutes" in buf_resp.reply
+
+    rank_resp = run_agent_turn(
+        "Recommend onward flights departing ORD after 16:00.",
+        user_id="parse-user",
+        client=FakeLLMClient(),
+    )
+    assert rank_resp.tool_calls[0]["name"] == "rank_flights"
+    assert rank_resp.tool_calls[0]["args"]["airport"] == "ORD"
+    assert rank_resp.tool_calls[0]["args"]["arrival_minutes"] == 960
+    assert "recommended onward flight" in rank_resp.reply.lower()
+
+    pol_resp = run_agent_turn(
+        "What are my baggage rights on separate flight tickets?",
+        user_id="parse-user",
+        client=FakeLLMClient(),
+    )
+    assert pol_resp.tool_calls[0]["name"] == "search_policy"
+    assert "separate" in pol_resp.reply.lower() or "bag" in pol_resp.reply.lower()
+
+    pref_resp = run_agent_turn(
+        "Avoid Spirit and Frontier",
+        user_id="pref-user-chat",
+        client=FakeLLMClient(),
+    )
+    assert pref_resp.tool_calls[0]["name"] == "save_preference"
+    assert pref_resp.tool_calls[0]["args"]["value"] == ["NK", "F9"]
+    assert "avoid_airline" in pref_resp.reply
