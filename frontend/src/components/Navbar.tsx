@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plane, Calendar, ShieldCheck, MessageSquare, CheckCircle2 } from "lucide-react";
+import { Plane, Calendar, ShieldCheck, MessageSquare, CheckCircle2, Clock } from "lucide-react";
 import { fetchHealth } from "@/lib/api";
 import { HealthResponse } from "@/types";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-export type ActiveView = "plan" | "flights" | "rights" | "assistant";
+export type ActiveView = "plan" | "flights" | "rights" | "assistant" | "trips";
 
 interface NavbarProps {
   activeView: ActiveView;
@@ -35,6 +35,7 @@ export function Navbar({ activeView, onViewChange }: NavbarProps) {
     { id: "flights", label: "Flight Schedules", icon: Calendar },
     { id: "rights", label: "Passenger Rights", icon: ShieldCheck },
     { id: "assistant", label: "Travel Assistant", icon: MessageSquare },
+    { id: "trips", label: "My Trips", icon: Clock },
   ];
 
   return (

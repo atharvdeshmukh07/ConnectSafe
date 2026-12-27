@@ -32,6 +32,7 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { fetchBuffer, fetchRecommendations } from "@/lib/api";
+import { saveTrip } from "@/lib/trips";
 import { BufferResponse, FlightOption, RankResponse } from "@/types";
 
 const POPULAR_HUBS = [
@@ -125,6 +126,8 @@ export function PlanTransferView() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expandedFlight, setExpandedFlight] = useState<string | null>(null);
+  const [tripName, setTripName] = useState("");
+  const [tripSaved, setTripSaved] = useState<string | null>(null);
 
   const hasInitializedRef = useRef(false);
 
@@ -262,6 +265,30 @@ export function PlanTransferView() {
     runCalculation();
   };
 
+  const handleSaveTrip = () => {
+    if (!bufferData) return;
+    const name = tripName.trim() || `Trip to ${selectedAirportObj.name}`;
+    const saved = saveTrip({
+      name,
+      airport,
+      arrTime,
+      weekday,
+      hasBag,
+      targetReliability,
+      inboundCarrier,
+      weatherCondition,
+      totalBuffer,
+      transitTime,
+      terminalTime,
+      cushionTime,
+      targetMet: rankData?.recommended?.success_probability
+        ? rankData.recommended.success_probability >= targetReliability
+        : false,
+    });
+    setTripSaved(saved.id);
+    setTimeout(() => setTripSaved(null), 4000);
+  };
+
   const totalBuffer = (bufferData ? bufferData.required_layover_min : 95) + weatherDelayOffset;
   const transitTime = hasBag ? 50 : 25;
   const terminalTime = 20;
@@ -304,6 +331,34 @@ export function PlanTransferView() {
               <Badge variant="sky">Live Network</Badge>
               <Badge variant="emerald">Conformal Calibration</Badge>
             </div>
+            {bufferData && (
+              <div className="flex items-end gap-2 w-full sm:w-auto">
+                <Input
+                  value={tripName}
+                  onChange={(e) => setTripName(e.target.value)}
+                  placeholder="Save trip as..."
+                  className="w-full sm:w-48 text-xs"
+                  aria-label="Trip name"
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleSaveTrip}
+                  disabled={tripSaved !== null}
+                  aria-label="Save connection plan"
+                >
+                  {tripSaved ? (
+                    <>
+                      <CheckCircle2 className="w-3 h-3 mr-1.5" /> Saved
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-[10px]">Save Trip</span>
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
             <Button
               variant="outline"
               size="sm"
