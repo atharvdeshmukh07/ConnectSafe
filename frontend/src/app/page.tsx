@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import { Navbar, ActiveView } from "@/components/Navbar";
 import { TallyBoard } from "@/components/TallyBoard";
 import { PlanTransferView } from "@/components/PlanTransferView";
 import { FlightBoardView } from "@/components/FlightBoardView";
 import { PassengerRightsView } from "@/components/PassengerRightsView";
 import { AssistantView } from "@/components/AssistantView";
+
+export const dynamic = "force-dynamic";
 
 export default function Home() {
   const [activeView, setActiveView] = useState<ActiveView>("plan");
@@ -22,10 +24,12 @@ export default function Home() {
         <TallyBoard activeView={activeView} onViewChange={setActiveView} />
 
         {/* Selected Product View */}
-        {activeView === "plan" && <PlanTransferView />}
-        {activeView === "flights" && <FlightBoardView />}
-        {activeView === "rights" && <PassengerRightsView />}
-        {activeView === "assistant" && <AssistantView />}
+        <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center text-slate-400">Loading...</div>}>
+          {activeView === "plan" && <PlanTransferView />}
+          {activeView === "flights" && <FlightBoardView />}
+          {activeView === "rights" && <PassengerRightsView />}
+          {activeView === "assistant" && <AssistantView />}
+        </Suspense>
       </main>
 
       {/* Clean Footer */}
