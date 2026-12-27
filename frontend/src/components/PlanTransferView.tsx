@@ -33,6 +33,7 @@ import {
 } from "@/components/ui";
 import { fetchBuffer, fetchRecommendations } from "@/lib/api";
 import { saveTrip } from "@/lib/trips";
+import { generateICS, downloadICS } from "@/lib/calendar";
 import { BufferResponse, FlightOption, RankResponse } from "@/types";
 
 const POPULAR_HUBS = [
@@ -128,6 +129,7 @@ export function PlanTransferView() {
   const [expandedFlight, setExpandedFlight] = useState<string | null>(null);
   const [tripName, setTripName] = useState("");
   const [tripSaved, setTripSaved] = useState<string | null>(null);
+  const [exportDate, setExportDate] = useState("");
 
   const hasInitializedRef = useRef(false);
 
@@ -289,6 +291,36 @@ export function PlanTransferView() {
     setTimeout(() => setTripSaved(null), 4000);
   };
 
+  const handleExportCalendar = () => {
+    if (!bufferData || !rankData?.recommended) return;
+    const today = new Date();
+    const dateStr = exportDate || today.toISOString().split("T")[0];
+
+    // Compute departure time from the recommended flight
+    const depHour = Math.floor(rankData.recommended.sched_dep_min / 60);
+    const depMin = rankData.recommended.sched_dep_min % 60;
+    const depTime = `${String(depHour).padStart(2, "0")}:${String(depMin).padStart(2, "0")}`;
+
+    // Arrival = departure + layover window
+    const totalMinutes = rankData.recommended.sched_dep_min + rankData.recommended.wait_minutes;
+    const arrHour = Math.floor(totalMinutes / 60) % 24;
+    const arrMin = totalMinutes % 60;
+    const arrTime = `${String(arrHour).padStart(2, "0")}:${String(arrMin).padStart(2, "0")}`;
+
+    const icsContent = generateICS({
+      title: `ConnectSafe: ${rankData.recommended.carrier} ${rankData.recommended.flight_number}`,
+      description: `Self-transfer connection at ${airport}\n\nRecommended layover: ${totalBuffer} minutes\nConnection safety: ${(targetReliability * 100).toFixed(0)}%\nBuffer margin: ${rankData.recommended.wait_minutes - totalBuffer} minutes\n\nReasons:\n${rankData.recommended.reasons?.join("\n") || ""}`,
+      startDate: dateStr,
+      startTime: depTime,
+      endTime: dateStr === today.toISOString().split("T")[0] ? arrTime : depTime, // same-day assumption
+      location: `${airport} Airport`,
+    });
+
+    const flight = rankData.recommended;
+    const filename = `connectsafe-${flight.carrier}${flight.flight_number}-${dateStr}.ics`;
+    downloadICS(icsContent, filename);
+  };
+
   const totalBuffer = (bufferData ? bufferData.required_layover_min : 95) + weatherDelayOffset;
   const transitTime = hasBag ? 50 : 25;
   const terminalTime = 20;
@@ -356,6 +388,25 @@ export function PlanTransferView() {
                       <span className="text-[10px]">Save Trip</span>
                     </>
                   )}
+                </Button>
+              </div>
+            )}
+            {bufferData && rankData?.recommended && (
+              <div className="flex items-end gap-2 w-full sm:w-auto">
+                <Input
+                  type="date"
+                  value={exportDate}
+                  onChange={(e) => setExportDate(e.target.value)}
+                  className="w-full sm:w-40 text-xs"
+                  aria-label="Export date"
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportCalendar}
+                  aria-label="Export connection to calendar"
+                >
+                  <span className="text-[10px]">Export to Calendar</span>
                 </Button>
               </div>
             )}
