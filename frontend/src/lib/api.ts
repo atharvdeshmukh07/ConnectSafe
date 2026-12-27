@@ -16,6 +16,54 @@ const API_BASE =
     ? "http://localhost:8000"
     : "");
 
+/**
+ * Fetch wrapper with exponential backoff retry for transient failures.
+ * Retries on network errors and retryable HTTP statuses (408, 429, 5xx).
+ */
+async function fetchWithRetry<T>(
+  fetchFn: () => Promise<Response>,
+  options: {
+    maxRetries?: number;
+    baseDelayMs?: number;
+    retryableStatuses?: number[];
+  } = {}
+): Promise<T> {
+  const {
+    maxRetries = 3,
+    baseDelayMs = 800,
+    retryableStatuses = [408, 429, 500, 502, 503, 504],
+  } = options;
+
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetchFn();
+
+      if (res.ok) {
+        return (await res.json()) as T;
+      }
+
+      // Non-retryable status → throw immediately without backoff
+      if (!retryableStatuses.includes(res.status)) {
+        const errorBody = await res.text().catch(() => "");
+        throw new Error(`Request failed: ${errorBody || res.statusText}`);
+      }
+
+      lastError = new Error(`Request failed with status ${res.status}`);
+    } catch (err) {
+      lastError = err;
+      if (attempt === maxRetries) break;
+
+      // Exponential backoff: 800ms, 1600ms, 3200ms, ...
+      const delay = baseDelayMs * Math.pow(2, attempt);
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+
+  throw lastError;
+}
+
 export async function fetchHealth(): Promise<HealthResponse> {
   try {
     const res = await fetch(`${API_BASE}/health`);
@@ -45,12 +93,9 @@ export async function fetchBuffer(params: BufferParams): Promise<BufferResponse>
   if (params.inbound_carrier) query.set("inbound_carrier", params.inbound_carrier);
   if (params.outbound_carrier) query.set("outbound_carrier", params.outbound_carrier);
 
-  const res = await fetch(`${API_BASE}/buffer?${query.toString()}`);
-  if (!res.ok) {
-    const errorBody = await res.text();
-    throw new Error(`Buffer calculation failed: ${errorBody || res.statusText}`);
-  }
-  return await res.json();
+  return fetchWithRetry<BufferResponse>(() =>
+    fetch(`${API_BASE}/buffer?${query.toString()}`)
+  );
 }
 
 export async function fetchRecommendations(params: RankParams): Promise<RankResponse> {
@@ -64,31 +109,23 @@ export async function fetchRecommendations(params: RankParams): Promise<RankResp
     preferences: params.preferences || null,
   };
 
-  const res = await fetch(`${API_BASE}/rank`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const errorBody = await res.text();
-    throw new Error(`Ranking failed: ${errorBody || res.statusText}`);
-  }
-  return await res.json();
+  return fetchWithRetry<RankResponse>(() =>
+    fetch(`${API_BASE}/rank`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+  );
 }
 
 export async function searchPolicy(query: string, k: number = 5): Promise<PolicyResponse> {
-  const res = await fetch(`${API_BASE}/policy/search`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, k }),
-  });
-
-  if (!res.ok) {
-    const errorBody = await res.text();
-    throw new Error(`Policy search failed: ${errorBody || res.statusText}`);
-  }
-  return await res.json();
+  return fetchWithRetry<PolicyResponse>(() =>
+    fetch(`${API_BASE}/policy/search`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, k }),
+    })
+  );
 }
 
 export async function sendChatMessage(
@@ -106,31 +143,23 @@ export async function sendChatMessage(
   clarification_needed: boolean;
   disclaimer: string;
 }> {
-  const res = await fetch(`${API_BASE}/chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message, user_id: userId || null }),
-  });
-
-  if (!res.ok) {
-    const errorBody = await res.text();
-    throw new Error(`Chat failed: ${errorBody || res.statusText}`);
-  }
-  return await res.json();
+  return fetchWithRetry(() =>
+    fetch(`${API_BASE}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, user_id: userId || null }),
+    })
+  );
 }
 
 export async function sendFeedback(params: FeedbackParams): Promise<{ ok: boolean }> {
-  const res = await fetch(`${API_BASE}/feedback`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(params),
-  });
-
-  if (!res.ok) {
-    const errorBody = await res.text();
-    throw new Error(`Feedback submission failed: ${errorBody || res.statusText}`);
-  }
-  return await res.json();
+  return fetchWithRetry<{ ok: boolean }>(() =>
+    fetch(`${API_BASE}/feedback`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params),
+    })
+  );
 }
 
 export async function fetchFlightList(params: {
@@ -151,17 +180,13 @@ export async function fetchFlightList(params: {
   if (params.limit) query.set("limit", params.limit.toString());
   if (params.offset !== undefined) query.set("offset", params.offset.toString());
 
-  const res = await fetch(`${API_BASE}/flights?${query.toString()}`);
-  if (!res.ok) {
-    throw new Error(`Flight query failed: ${res.statusText}`);
-  }
-  return await res.json();
+  return fetchWithRetry<FlightListResponse>(() =>
+    fetch(`${API_BASE}/flights?${query.toString()}`)
+  );
 }
 
 export async function fetchFlightSummary(): Promise<FlightSummaryResponse> {
-  const res = await fetch(`${API_BASE}/flights/summary`);
-  if (!res.ok) {
-    throw new Error(`Flight summary failed: ${res.statusText}`);
-  }
-  return await res.json();
+  return fetchWithRetry<FlightSummaryResponse>(() =>
+    fetch(`${API_BASE}/flights/summary`)
+  );
 }
