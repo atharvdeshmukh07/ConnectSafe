@@ -60,6 +60,7 @@ export function TallyCard({
     <button
       type="button"
       onClick={onClick}
+      aria-label={label}
       className={`flex-1 rounded-2xl border p-5 sm:p-6 text-left shadow-lg backdrop-blur-xl transition-all duration-200 cursor-pointer ${
         active
           ? `${styles.border} ${styles.activeBg} ring-2 ring-sky-500/40`

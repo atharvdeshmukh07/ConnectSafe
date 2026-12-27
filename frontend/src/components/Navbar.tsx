@@ -88,6 +88,7 @@ export function Navbar({ activeView, onViewChange }: NavbarProps) {
             value={activeView}
             onChange={(e) => onViewChange(e.target.value as ActiveView)}
             className="bg-[#161d2d] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white"
+            aria-label="Switch view"
           >
             {navItems.map((item) => (
               <option key={item.id} value={item.id}>
